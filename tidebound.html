@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>潮汐牌局 · Tidebound</title>
+<style>
+:root {
+  --bg-deep: #040d1a;
+  --bg-mid: #081b33;
+  --bg-panel: rgba(9, 28, 52, 0.92);
+  --bg-card: #0c2340;
+  --border: rgba(82, 179, 245, 0.28);
+  --border-bright: rgba(56, 189, 248, 0.72);
+  --text-main: #e6f3ff;
+  --text-dim: #8eb3d6;
+  --cyan: #38bdf8;
+  --water: #22d3ee;
+  --fire: #fb923c;
+  --crimson: #f43f5e;
+  --gold: #fbbf24;
+  --emerald: #34d399;
+  --purple: #a78bfa;
+  --slate: #94a3b8;
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+html, body {
+  width: 100%; height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  background: radial-gradient(ellipse at 50% 0%, #0d3258 0%, #06182d 55%, #030a14 100%);
+  color: var(--text-main);
+  overflow: hidden;
+}
+
+/* Ocean ambient background */
+.ocean-bg {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+}
+.ocean-bg::before {
+  content: ""; position: absolute; inset: -30%;
+  background:
+    radial-gradient(circle at 20% 25%, rgba(34, 211, 238, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 80% 70%, rgba(56, 189, 248, 0.07) 0%, transparent 45%),
+    radial-gradient(circle at 50% 95%, rgba(251, 146, 60, 0.05) 0%, transparent 40%);
+  animation: drift 18s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(2%, -2%) scale(1.04); }
+}
+
+#app {
+  position: relative; z-index: 1;
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column;
+}
+
+/* Top HUD */
+.hud {
+  height: 58px;
+  padding: 0 18px;
+  background: rgba(4, 15, 30, 0.94);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  flex-shrink: 0;
+}
+.hud-left, .hud-mid, .hud-right { display: flex; align-items: center; gap: 12px; }
+.brand-mini {
+  font-weight: 800; font-size: 16px; letter-spacing: 0.5px;
+  color: var(--cyan); display: flex; align-items: center; gap: 6px;
+}
+.stat-pill {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 11px; border-radius: 999px;
+  background: rgba(15, 42, 74, 0.85);
+  border: 1px solid var(--border);
+  font-size: 13px; font-weight: 600;
+}
+.stat-pill.hp { border-color: rgba(244, 63, 94, 0.45); color: #fda4af; }
+.stat-pill.gold { border-color: rgba(251, 191, 36, 0.45); color: var(--gold); }
+.stat-pill.floor { border-color: rgba(56, 189, 248, 0.35); color: #bae6fd; }
+
+.relic-bar {
+  display: flex; align-items: center; gap: 6px;
+  max-width: 380px; overflow-x: auto; padding: 2px 0;
+}
+.relic-icon {
+  position: relative; width: 34px; height: 34px; border-radius: 8px;
+  background: linear-gradient(145deg, #12365d, #091d36);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  display: flex; align-items: center; justify-content: center;
+  cursor: help; flex-shrink: 0; transition: transform 0.15s, border-color 0.15s;
+}
+.relic-icon:hover { transform: translateY(-2px); border-color: var(--gold); }
+.relic-icon svg { width: 22px; height: 22px; }
+
+.btn {
+  padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border-bright);
+  background: linear-gradient(180deg, #13406d 0%, #0b2847 100%);
+  color: var(--text-main); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover:not(:disabled) { background: linear-gradient(180deg, #1a548d 0%, #0f3660 100%); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(56, 189, 248, 0.25); }
+.btn:active:not(:disabled) { transform: translateY(0); }
+.btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.btn-primary {
+  background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+  border-color: #7dd3fc; color: #fff;
+}
+.btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%); }
+.btn-gold {
+  background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+  border-color: #fde68a; color: #fff;
+}
+.btn-gold:hover:not(:disabled) { background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%); }
+.btn-danger {
+  background: linear-gradient(180deg, #be123c 0%, #881337 100%);
+  border-color: #fda4af; color: #fff;
+}
+.btn-ghost {
+  background: rgba(15, 38, 66, 0.65); border-color: var(--border); color: var(--text-dim);
+}
+.btn-ghost:hover:not(:disabled) { color: #fff; border-color: var(--border-bright); }
+
+/* Main Stage */
+.stage {
+  flex: 1; position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+
+/* Main Menu */
+.menu-screen {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 28px; text-align: center; gap: 22px; overflow-y: auto;
+}
+.menu-logo {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.menu-title {
+  font-size: 46px; font-weight: 900; letter-spacing: 3px;
+  background: linear-gradient(180deg, #e0f2fe 0%, #38bdf8 55%, #0284c7 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 18px rgba(56, 189, 248, 0.35));
+}
+.menu-sub {
+  font-size: 15px; color: var(--text-dim); letter-spacing: 2px;
+}
+.menu-guide {
+  display: grid; grid-template-columns: repeat(3, minmax(190px, 240px)); gap: 14px;
+  max-width: 780px; width: 100%;
+}
+.guide-card {
+  background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px 16px; text-align: left; box-shadow: var(--shadow);
+}
+.guide-card h3 { font-size: 15px; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.guide-card p { font-size: 12.5px; color: var(--text-dim); line-height: 1.55; }
+.guide-card.high { border-color: rgba(34, 211, 238, 0.55); }
+.guide-card.high h3 { color: var(--water); }
+.guide-card.low { border-color: rgba(251, 146, 60, 0.55); }
+.guide-card.low h3 { color: var(--fire); }
+.guide-card.mid { border-color: rgba(148, 163, 184, 0.45); }
+.guide-card.mid h3 { color: #cbd5e1; }
+.menu-start-btn {
+  padding: 14px 44px; font-size: 18px; border-radius: 12px; letter-spacing: 2px;
+}
+.menu-foot { font-size: 12px; color: #6c93b8; }
+
+/* Map Screen */
+.map-screen {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 16px 24px; gap: 14px; overflow: hidden;
+}
+.map-header {
+  width: 100%; max-width: 1060px; display: flex; align-items: center; justify-content: space-between;
+}
+.map-header h2 { font-size: 20px; color: #bae6fd; display: flex; align-items: center; gap: 8px; }
+.map-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--text-dim); }
+.map-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.map-board {
+  position: relative; width: 100%; max-width: 1060px; height: 470px;
+  background: radial-gradient(circle at 50% 50%, rgba(12, 42, 78, 0.85) 0%, rgba(5, 19, 38, 0.94) 100%);
+  border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.map-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.map-node {
+  position: absolute; transform: translate(-50%, -50%);
+  width: 82px; padding: 8px 4px; border-radius: 12px;
+  background: rgba(10, 30, 56, 0.95); border: 2px solid rgba(100, 148, 196, 0.35);
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  cursor: default; transition: all 0.18s; text-align: center;
+}
+.map-node .node-ico { font-size: 20px; line-height: 1; }
+.map-node .node-name { font-size: 11px; font-weight: 700; color: var(--text-main); white-space: nowrap; }
+.map-node .node-type { font-size: 10px; color: var(--text-dim); }
+.map-node.visited {
+  opacity: 0.55; border-color: rgba(52, 211, 153, 0.55); background: rgba(7, 36, 40, 0.85);
+}
+.map-node.visited::after {
+  content: "✓"; position: absolute; top: -8px; right: -8px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--emerald); color: #022c22; font-size: 12px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+}
+.map-node.current {
+  border-color: var(--emerald); box-shadow: 0 0 16px rgba(52, 211, 153, 0.45);
+}
+.map-node.available {
+  cursor: pointer; border-color: var(--cyan);
+  background: linear-gradient(180deg, #123e6e 0%, #0b2545 100%);
+  box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7);
+  animation: pulseNode 1.8s infinite;
+}
+.map-node.available:hover {
+  transform: translate(-50%, -50%) scale(1.09);
+  border-color: #fff; background: linear-gradient(180deg, #1b5998 0%, #103864 100%);
+}
+.map-node.boss { width: 98px; border-color: rgba(244, 63, 94, 0.65); }
+.map-node.boss.available { border-color: var(--crimson); box-shadow: 0 0 18px rgba(244, 63, 94, 0.55); }
+.map-node.elite { border-color: rgba(251, 191, 36, 0.6); }
+@keyframes pulseNode {
+  0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.65); }
+  70% { box-shadow: 0 0 0 12px rgba(56, 189, 248, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+}
+
+/* Combat Screen */
+.combat-screen {
+  flex: 1; display: flex; flex-direction: column; justify-content: space-between;
+  padding: 10px 18px 12px; gap: 8px; overflow: hidden;
+}
+
+/* PROMINENT TIDE GAUGE */
+.tide-banner {
+  background: linear-gradient(90deg, rgba(60, 26, 12, 0.85) 0%, rgba(10, 32, 60, 0.94) 50%, rgba(8, 56, 86, 0.9) 100%);
+  border: 1.5px solid var(--border-bright);
+  border-radius: 14px; padding: 9px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  flex-shrink: 0;
+}
+.tide-left { display: flex; flex-direction: column; gap: 3px; min-width: 170px; }
+.tide-title { font-size: 14px; font-weight: 800; color: #e0f2fe; display: flex; align-items: center; gap: 6px; }
+.tide-sub { font-size: 11.5px; color: var(--text-dim); }
+.tide-slots {
+  flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-width: 560px;
+}
+.tide-slot {
+  position: relative; padding: 7px 6px; border-radius: 10px; text-align: center;
+  border: 1.5px solid rgba(148, 163, 184, 0.22);
+  background: rgba(5, 16, 32, 0.72);
+  transition: all 0.22s;
+}
+.tide-slot .slot-num { font-size: 10px; color: #64748b; font-weight: 700; }
+.tide-slot .slot-lbl { font-size: 13px; font-weight: 800; margin-top: 1px; }
+.tide-slot.low .slot-lbl { color: #fdba74; }
+.tide-slot.mid .slot-lbl { color: #cbd5e1; }
+.tide-slot.high .slot-lbl { color: #67e8f9; }
+.tide-slot.active {
+  transform: scale(1.07);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+}
+.tide-slot.low.active {
+  background: linear-gradient(180deg, rgba(194, 65, 12, 0.85), rgba(124, 45, 18, 0.92));
+  border-color: #fb923c; box-shadow: 0 0 18px rgba(251, 146, 60, 0.6);
+}
+.tide-slot.mid.active {
+  background: linear-gradient(180deg, rgba(51, 65, 85, 0.9), rgba(30, 41, 59, 0.95));
+  border-color: #cbd5e1; box-shadow: 0 0 14px rgba(203, 213, 225, 0.4);
+}
+.tide-slot.high.active {
+  background: linear-gradient(180deg, rgba(8, 145, 178, 0.9), rgba(14, 116, 144, 0.95));
+  border-color: #22d3ee; box-shadow: 0 0 20px rgba(34, 211, 238, 0.65);
+}
+.tide-slot.active::before {
+  content: "▼ 当前"; position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+  font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 999px;
+  background: #fff; color: #041225; white-space: nowrap;
+}
+.tide-effects {
+  min-width: 225px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+}
+.tide-badge {
+  padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  border: 1px solid transparent; white-space: nowrap;
+}
+.tide-badge.high { background: rgba(8, 145, 178, 0.28); border-color: var(--water); color: #a5f3fc; }
+.tide-badge.low { background: rgba(194, 65, 12, 0.28); border-color: var(--fire); color: #fed7aa; }
+.tide-badge.mid { background: rgba(71, 85, 105, 0.35); border-color: var(--slate); color: #e2e8f0; }
+
+/* Arena Middle */
+.arena-row {
+  flex: 1; min-height: 0;
+  display: grid; grid-template-columns: 1fr 250px; gap: 14px;
+}
+.battlefield {
+  position: relative;
+  background: linear-gradient(180deg, rgba(8, 28, 54, 0.55) 0%, rgba(5, 18, 36, 0.85) 100%);
+  border: 1px solid var(--border); border-radius: 14px;
+  display: flex; align-items: center; justify-content: space-around;
+  padding: 14px 22px; overflow: hidden;
+}
+.battlefield.tide-high { box-shadow: inset 0 0 40px rgba(34, 211, 238, 0.16); }
+.battlefield.tide-low { box-shadow: inset 0 0 40px rgba(251, 146, 60, 0.14); }
+
+.combatant {
+  position: relative; width: 195px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 10px; border-radius: 14px; transition: all 0.18s;
+}
+.combatant.enemy { cursor: pointer; border: 2px solid transparent; }
+.combatant.enemy:hover { background: rgba(56, 189, 248, 0.08); }
+.combatant.enemy.targeted {
+  border-color: var(--cyan);
+  background: rgba(56, 189, 248, 0.12);
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.25);
+}
+.combatant.dead { opacity: 0.25; filter: grayscale(1); pointer-events: none; }
+.enemies-wrap { display: flex; align-items: center; gap: 18px; }
+
+.intent-pill {
+  padding: 4px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 800;
+  display: inline-flex; align-items: center; gap: 5px;
+  background: rgba(15, 23, 42, 0.92); border: 1.5px solid var(--border);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+.intent-pill.attack { border-color: var(--crimson); color: #fda4af; }
+.intent-pill.defend { border-color: var(--cyan); color: #7dd3fc; }
+.intent-pill.buff { border-color: var(--gold); color: #fde68a; }
+.intent-pill.debuff { border-color: var(--purple); color: #ddd6fe; }
+
+.avatar-box {
+  width: 112px; height: 112px; display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.avatar-box svg { width: 100%; height: 100%; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.55)); }
+.combatant-name { font-size: 14px; font-weight: 800; color: #f0f9ff; }
+.hp-bar-wrap {
+  width: 100%; height: 18px; border-radius: 999px;
+  background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(255, 255, 255, 0.16);
+  position: relative; overflow: hidden;
+}
+.hp-bar-fill {
+  height: 100%; background: linear-gradient(90deg, #e11d48, #fb7185);
+  transition: width 0.25s ease;
+}
+.hp-bar-fill.player-hp { background: linear-gradient(90deg, #059669, #34d399); }
+.hp-bar-text {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 11.5px; font-weight: 800; text-shadow: 0 1px 3px #000;
+}
+.status-row {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; min-height: 22px;
+}
+.status-tag {
+  font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+  background: rgba(15, 38, 66, 0.9); border: 1px solid var(--border);
+}
+.status-tag.block { border-color: var(--cyan); color: #7dd3fc; }
+.status-tag.str { border-color: var(--fire); color: #fdba74; }
+.status-tag.weak { border-color: var(--purple); color: #ddd6fe; }
+.status-tag.vuln { border-color: var(--crimson); color: #fda4af; }
+.status-tag.power { border-color: var(--emerald); color: #a7f3d0; }
+
+.treasure-spot {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 8px 12px; border-radius: 12px;
+  background: rgba(251, 191, 36, 0.12); border: 1px dashed rgba(251, 191, 36, 0.65);
+  color: var(--gold); font-size: 11.5px; font-weight: 700; text-align: center;
+  animation: glowTreasure 1.8s ease-in-out infinite alternate;
+}
+@keyframes glowTreasure {
+  from { box-shadow: 0 0 8px rgba(251, 191, 36, 0.2); }
+  to { box-shadow: 0 0 20px rgba(251, 191, 36, 0.5); }
+}
+
+/* Combat Log */
+.combat-log {
+  background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.log-head {
+  padding: 8px 12px; font-size: 12.5px; font-weight: 800; color: #bae6fd;
+  border-bottom: 1px solid var(--border); background: rgba(5, 18, 36, 0.7);
+  display: flex; justify-content: space-between;
+}
+.log-body {
+  flex: 1; overflow-y: auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px;
+  font-size: 12px; line-height: 1.45;
+}
+.log-entry { padding: 4px 7px; border-radius: 6px; background: rgba(15, 38, 66, 0.45); color: #cbd5e1; }
+.log-entry.tide { border-left: 3px solid var(--water); color: #bae6fd; }
+.log-entry.dmg { border-left: 3px solid var(--crimson); color: #fecdd3; }
+.log-entry.good { border-left: 3px solid var(--emerald); color: #a7f3d0; }
+.log-entry.gold { border-left: 3px solid var(--gold); color: #fde68a; }
+
+/* Bottom Controls & Hand */
+.hand-dock {
+  height: 222px; flex-shrink: 0;
+  display: grid; grid-template-columns: 126px 1fr 126px; gap: 12px; align-items: center;
+}
+.pile-col {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.energy-orb {
+  width: 68px; height: 68px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #38bdf8, #0369a1 70%, #082f49 100%);
+  border: 2.5px solid #bae6fd;
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.5);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 20px; color: #fff; line-height: 1;
+}
+.energy-orb span { font-size: 10px; font-weight: 600; color: #e0f2fe; margin-top: 2px; }
+.pile-btn {
+  width: 106px; padding: 8px 10px; border-radius: 10px;
+  background: rgba(10, 32, 60, 0.9); border: 1px solid var(--border);
+  color: var(--text-main); font-size: 12px; font-weight: 700;
+  cursor: pointer; text-align: center; transition: all 0.15s;
+}
+.pile-btn:hover { border-color: var(--cyan); background: rgba(16, 48, 86, 0.95); }
+.end-turn-btn {
+  width: 112px; height: 54px; border-radius: 12px; font-size: 15px; font-weight: 800;
+  justify-content: center;
+}
+
+.hand-row {
+  height: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+  overflow-x: auto; padding: 8px 6px;
+}
+
+/* Card Component */
+.card {
+  position: relative; width: 146px; height: 200px; flex-shrink: 0;
+  border-radius: 12px; padding: 9px 9px 8px;
+  background: linear-gradient(170deg, #123359 0%, #091d36 100%);
+  border: 2px solid rgba(100, 165, 220, 0.42);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+  display: flex; flex-direction: column; justify-content: space-between;
+  cursor: pointer; transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
+  text-align: left;
+}
+.card:hover:not(.disabled) {
+  transform: translateY(-12px) scale(1.04);
+  z-index: 10; border-color: #fff;
+  box-shadow: 0 14px 28px rgba(56, 189, 248, 0.35);
+}
+.card.disabled { opacity: 0.48; cursor: not-allowed; filter: saturate(0.5); }
+.card.el-water { background: linear-gradient(170deg, #0d3b5c 0%, #071e35 100%); border-color: rgba(34, 211, 238, 0.55); }
+.card.el-fire { background: linear-gradient(170deg, #4b2316 0%, #1c121b 100%); border-color: rgba(251, 146, 60, 0.55); }
+.card.el-neutral { background: linear-gradient(170deg, #1b314d 0%, #0b192c 100%); border-color: rgba(148, 163, 184, 0.45); }
+.card.boosted {
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.55);
+  border-color: #67e8f9;
+}
+.card.el-fire.boosted {
+  box-shadow: 0 0 18px rgba(251, 146, 60, 0.6);
+  border-color: #fdba74;
+}
+.card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
+.card-cost {
+  width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+  background: radial-gradient(circle at 35% 30%, #38bdf8, #0369a1);
+  border: 1.5px solid #e0f2fe;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 900; color: #fff;
+}
+.card-name {
+  font-size: 13px; font-weight: 800; color: #f0f9ff; line-height: 1.2;
+  flex: 1; text-align: right;
+}
+.card-name.upgraded { color: var(--emerald); }
+.card-badges {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 2px;
+}
+.tag-pill {
+  font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
+}
+.tag-type { background: rgba(15, 23, 42, 0.7); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+.tag-tide-plus { background: rgba(8, 145, 178, 0.35); color: #67e8f9; border: 1px solid #22d3ee; }
+.tag-tide-minus { background: rgba(194, 65, 12, 0.35); color: #fdba74; border: 1px solid #fb923c; }
+.tag-tide-calm { background: rgba(71, 85, 105, 0.4); color: #cbd5e1; border: 1px solid #64748b; }
+
+.card-art {
+  height: 46px; display: flex; align-items: center; justify-content: center;
+  background: rgba(4, 12, 24, 0.45); border-radius: 8px;
+  font-size: 24px;
+}
+.card-desc {
+  font-size: 11.5px; line-height: 1.4; color: #dceeff;
+  background: rgba(3, 11, 22, 0.52); border-radius: 7px; padding: 6px;
+  min-height: 56px; display: flex; align-items: center; justify-content: center; text-align: center;
+}
+.val-up { color: var(--emerald); font-weight: 900; }
+.val-down { color: var(--crimson); font-weight: 900; }
+
+/* Non-combat Views (Rest, Shop, Event, End) */
+.center-panel-wrap {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  padding: 20px; overflow-y: auto;
+}
+.panel-box {
+  width: 100%; max-width: 820px;
+  background: var(--bg-panel); border: 1.5px solid var(--border-bright);
+  border-radius: 16px; padding: 24px 28px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: 18px;
+}
+.panel-box h2 { font-size: 24px; color: #e0f2fe; display: flex; align-items: center; gap: 10px; }
+.panel-desc { font-size: 14px; color: var(--text-dim); line-height: 1.6; }
+.choice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.choice-card {
+  background: rgba(11, 35, 64, 0.9); border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 18px; cursor: pointer; text-align: left;
+  transition: all 0.16s; display: flex; flex-direction: column; gap: 8px;
+}
+.choice-card:hover { border-color: var(--cyan); transform: translateY(-2px); background: rgba(16, 48, 86, 0.95); }
+.choice-card h3 { font-size: 16px; color: #fff; }
+.choice-card p { font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+
+.shop-section-title { font-size: 14px; font-weight: 800; color: var(--gold); margin-bottom: 6px; }
+.shop-cards { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.shop-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.shop-relics { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.shop-relic-card {
+  background: rgba(10, 32, 58, 0.9); border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 10px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.price-tag { color: var(--gold); font-weight: 800; font-size: 13px; }
+
+/* Stats grid for Victory/Defeat */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+}
+.stat-box {
+  background: rgba(6, 20, 38, 0.85); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px; text-align: center;
+}
+.stat-box .k { font-size: 12px; color: var(--text-dim); }
+.stat-box .v { font-size: 22px; font-weight: 900; color: #fff; margin-top: 4px; }
+
+/* Modal Overlay */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(2, 9, 19, 0.82); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-box {
+  width: 100%; max-width: 860px; max-height: 86vh;
+  background: #081c36; border: 1.5px solid var(--border-bright);
+  border-radius: 16px; padding: 20px 24px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: 14px; overflow: hidden;
+}
+.modal-head { display: flex; align-items: center; justify-content: space-between; }
+.modal-head h3 { font-size: 19px; color: #e0f2fe; }
+.modal-grid {
+  overflow-y: auto; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
+  padding: 6px 2px 12px;
+}
+
+/* Tooltip */
+.tooltip {
+  position: fixed; z-index: 99; pointer-events: none;
+  max-width: 240px; padding: 8px 11px; border-radius: 8px;
+  background: rgba(4, 14, 28, 0.96); border: 1px solid var(--gold);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6); font-size: 12px; line-height: 1.45;
+  display: none;
+}
+.tooltip b { color: var(--gold); display: block; margin-bottom: 2px; }
+
+/* Floating toast */
+.toast {
+  position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+  z-index: 80; padding: 8px 18px; border-radius: 999px;
+  background: rgba(8, 30, 56, 0.95); border: 1px solid var(--cyan);
+  color: #e0f2fe; font-size: 13px; font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  pointer-events: none; opacity: 0; transition: opacity 0.2s;
+}
+.toast.show { opacity: 1; }
+
+@media (max-width: 960px) {
+  .arena-row { grid-template-columns: 1fr; }
+  .combat-log { display: none; }
+  .tide-banner { flex-wrap: wrap; }
+  .menu-guide { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="ocean-bg"></div>
+<div id="app"></div>
+<div id="tooltip" class="tooltip"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. STATIC DATA: TIDE, CARDS (24), RELICS (8), ENEMIES (6 + 1 BOSS), MAP (12)
+  // =========================================================================
+
+  const TIDE_SLOTS = [
+    { idx: 0, label: '深退潮', state: 'low',  short: '退潮' },
+    { idx: 1, label: '退潮',   state: 'low',  short: '退潮' },
+    { idx: 2, label: '平潮',   state: 'mid',  short: '平潮' },
+    { idx: 3, label: '涨潮',   state: 'high', short: '涨潮' },
+    { idx: 4, label: '大涨潮', state: 'high', short: '涨潮' }
+  ];
+
+  const ELEMENT_META = {
+    water:   { name: '水系', icon: '🌊' },
+    fire:    { name: '火系', icon: '🔥' },
+    neutral: { name: '海器', icon: '⚓' }
+  };
+
+  const TYPE_META = {
+    attack: '攻击',
+    skill:  '技能',
+    power:  '能力'
+  };
+
+  const TIDE_TAG_META = {
+    'tide+': { label: '潮 +1', cls: 'tag-tide-plus',  delta: 1 },
+    'tide-': { label: '汐 -1', cls: 'tag-tide-minus', delta: -1 },
+    'calm':  { label: '平 0',  cls: 'tag-tide-calm',  delta: 0 }
+  };
+
+  // 24 distinct cards: 10 Attack, 10 Skill, 4 Power (10 Water, 8 Fire, 6 Neutral)
+  const CARD_DEFS = {
+    // --- ATTACKS (10) ---
+    water_slash: {
+      id: 'water_slash', name: '水刃斩', type: 'attack', element: 'water', tideTag: 'tide+',
+      cost: 1, rarity: 'starter', base: { dmg: 6 }, up: { dmg: 9 },
+      art: '🌊⚔️', desc: c => `造成 {D} 点伤害。`
+    },
+    ebb_spark: {
+      id: 'ebb_spark', name: '退潮火花', type: 'attack', element: 'fire', tideTag: 'tide-',
+      cost: 1, rarity: 'starter', base: { dmg: 7 }, up: { dmg: 10 },
+      art: '🔥✨', desc: c => `造成 {D} 点伤害。`
+    },
+    torrent_smash: {
+      id: 'torrent_smash', name: '激流重击', type: 'attack', element: 'water', tideTag: 'tide+',
+      cost: 2, rarity: 'common', base: { dmg: 12, vuln: 2 }, up: { dmg: 16, vuln: 3 },
+      art: '🌊🔨', desc: c => `造成 {D} 点伤害，施加 ${c.vuln} 层易伤。`
+    },
+    surge_flurry: {
+      id: 'surge_flurry', name: '潮涌连刺', type: 'attack', element: 'water', tideTag: 'tide+',
+      cost: 1, rarity: 'common', base: { dmg: 4, hits: 2 }, up: { dmg: 6, hits: 2 },
+      art: '🔱🌊', desc: c => `造成 {D} 点伤害 ${c.hits} 次。`
+    },
+    abyss_cannon: {
+      id: 'abyss_cannon', name: '深渊水炮', type: 'attack', element: 'water', tideTag: 'calm',
+      cost: 2, rarity: 'uncommon', base: { dmg: 14, drawHigh: 1 }, up: { dmg: 19, drawHigh: 2 },
+      art: '💧💥', desc: c => `造成 {D} 点伤害；涨潮时额外抽 ${c.drawHigh} 张牌。`
+    },
+    magma_burst: {
+      id: 'magma_burst', name: '熔岩喷发', type: 'attack', element: 'fire', tideTag: 'tide-',
+      cost: 2, rarity: 'uncommon', base: { dmg: 13, weakLow: 2 }, up: { dmg: 18, weakLow: 3 },
+      art: '🌋🔥', desc: c => `造成 {D} 点伤害；退潮时施加 ${c.weakLow} 层虚弱。`
+    },
+    reef_strike: {
+      id: 'reef_strike', name: '礁火突袭', type: 'attack', element: 'fire', tideTag: 'tide-',
+      cost: 1, rarity: 'common', base: { dmg: 5, block: 4 }, up: { dmg: 8, block: 6 },
+      art: '🔥🛡️', desc: c => `造成 {D} 点伤害，获得 {B} 点格挡。`
+    },
+    scorch_lash: {
+      id: 'scorch_lash', name: '灼浪焚击', type: 'attack', element: 'fire', tideTag: 'tide-',
+      cost: 0, rarity: 'common', base: { dmg: 4 }, up: { dmg: 7 },
+      art: '⚡🔥', desc: c => `造成 {D} 点伤害。`
+    },
+    anchor_slam: {
+      id: 'anchor_slam', name: '锚链猛砸', type: 'attack', element: 'neutral', tideTag: 'calm',
+      cost: 2, rarity: 'common', base: { dmg: 14, weak: 2 }, up: { dmg: 18, weak: 3 },
+      art: '⚓💥', desc: c => `造成 {D} 点伤害，施加 ${c.weak} 层虚弱。`
+    },
+    wave_breaker: {
+      id: 'wave_breaker', name: '破浪斩', type: 'attack', element: 'neutral', tideTag: 'tide+',
+      cost: 1, rarity: 'uncommon', base: { dmg: 8, str: 1 }, up: { dmg: 11, str: 2 },
+      art: '⚔️🌊', desc: c => `造成 {D} 点伤害，获得 ${c.str} 点力量。`
+    },
+
+    // --- SKILLS (10) ---
+    reef_shield: {
+      id: 'reef_shield', name: '礁石盾', type: 'skill', element: 'neutral', tideTag: 'calm',
+      cost: 1, rarity: 'starter', base: { block: 5 }, up: { block: 8 },
+      art: '🛡️⚓', desc: c => `获得 {B} 点格挡。`
+    },
+    current_pull: {
+      id: 'current_pull', name: '海流牵引', type: 'skill', element: 'water', tideTag: 'tide+',
+      cost: 1, rarity: 'starter', base: { block: 4, draw: 1 }, up: { block: 7, draw: 1 },
+      art: '🌀🌊', desc: c => `获得 {B} 点格挡，抽 ${c.draw} 张牌。`
+    },
+    tidal_wall: {
+      id: 'tidal_wall', name: '浪壁守护', type: 'skill', element: 'water', tideTag: 'tide+',
+      cost: 2, rarity: 'common', base: { block: 11 }, up: { block: 15 },
+      art: '🌊🏰', desc: c => `获得 {B} 点格挡。`
+    },
+    tidal_mend: {
+      id: 'tidal_mend', name: '潮汐愈合', type: 'skill', element: 'water', tideTag: 'tide+',
+      cost: 1, rarity: 'uncommon', base: { block: 5, healHigh: 4 }, up: { block: 7, healHigh: 6 },
+      art: '💧💚', desc: c => `获得 {B} 点格挡；涨潮时回复 ${c.healHigh} 点生命。`
+    },
+    mist_veil: {
+      id: 'mist_veil', name: '雾海帷幕', type: 'skill', element: 'water', tideTag: 'calm',
+      cost: 1, rarity: 'common', base: { block: 5, weak: 2 }, up: { block: 8, weak: 3 },
+      art: '🌫️🌊', desc: c => `获得 {B} 点格挡，施加 ${c.weak} 层虚弱。`
+    },
+    ember_guard: {
+      id: 'ember_guard', name: '余烬护盾', type: 'skill', element: 'fire', tideTag: 'tide-',
+      cost: 1, rarity: 'common', base: { block: 6, vuln: 1 }, up: { block: 9, vuln: 2 },
+      art: '🔥🛡️', desc: c => `获得 {B} 点格挡，施加 ${c.vuln} 层易伤。`
+    },
+    lowtide_hunt: {
+      id: 'lowtide_hunt', name: '退潮寻宝', type: 'skill', element: 'fire', tideTag: 'tide-',
+      cost: 1, rarity: 'uncommon', base: { draw: 2, energyLow: 1 }, up: { draw: 3, energyLow: 1 },
+      art: '🧭💰', desc: c => `抽 ${c.draw} 张牌；退潮时获得 ${c.energyLow} 点能量。`
+    },
+    blazing_rally: {
+      id: 'blazing_rally', name: '炽热鼓舞', type: 'skill', element: 'fire', tideTag: 'tide-',
+      cost: 0, rarity: 'uncommon', base: { energy: 1, block: 3 }, up: { energy: 1, block: 6 },
+      art: '🔥⚡', desc: c => `获得 ${c.energy} 点能量，获得 {B} 点格挡。`
+    },
+    deep_meditate: {
+      id: 'deep_meditate', name: '深海冥想', type: 'skill', element: 'neutral', tideTag: 'calm',
+      cost: 1, rarity: 'common', base: { draw: 2, block: 3 }, up: { draw: 3, block: 5 },
+      art: '🔮⚓', desc: c => `抽 ${c.draw} 张牌，获得 {B} 点格挡。`
+    },
+    sea_anchor: {
+      id: 'sea_anchor', name: '定海锚定', type: 'skill', element: 'neutral', tideTag: 'calm',
+      cost: 1, rarity: 'common', base: { block: 8, vuln: 1 }, up: { block: 11, vuln: 2 },
+      art: '⚓🛡️', desc: c => `获得 {B} 点格挡，施加 ${c.vuln} 层易伤。`
+    },
+
+    // --- POWERS (4) ---
+    tide_resonance: {
+      id: 'tide_resonance', name: '潮汐共鸣', type: 'power', element: 'water', tideTag: 'tide+',
+      cost: 1, rarity: 'uncommon', base: { powerKey: 'tideRes', powerVal: 3 }, up: { powerKey: 'tideRes', powerVal: 5 },
+      art: '🌊✨', desc: c => `每当你打出潮卡时，获得 ${c.powerVal} 点格挡。`
+    },
+    ocean_wrath: {
+      id: 'ocean_wrath', name: '海神之怒', type: 'power', element: 'water', tideTag: 'tide+',
+      cost: 2, rarity: 'rare', base: { str: 2, powerKey: 'highArmor', powerVal: 3 }, up: { str: 3, powerKey: 'highArmor', powerVal: 5 },
+      art: '🔱⚡', desc: c => `获得 ${c.str} 点力量；涨潮回合初获得 ${c.powerVal} 点格挡。`
+    },
+    ebb_heart: {
+      id: 'ebb_heart', name: '退潮炽心', type: 'power', element: 'fire', tideTag: 'tide-',
+      cost: 1, rarity: 'uncommon', base: { powerKey: 'ebbBurn', powerVal: 4 }, up: { powerKey: 'ebbBurn', powerVal: 6 },
+      art: '🔥❤️', desc: c => `每当你打出汐卡时，对随机敌人造成 ${c.powerVal} 点伤害。`
+    },
+    abyss_discipline: {
+      id: 'abyss_discipline', name: '深潜铁律', type: 'power', element: 'neutral', tideTag: 'calm',
+      cost: 1, rarity: 'rare', base: { powerKey: 'turnBlock', powerVal: 4 }, up: { powerKey: 'turnBlock', powerVal: 6 },
+      art: '⚓💎', desc: c => `每回合开始时获得 ${c.powerVal} 点格挡。`
+    }
+  };
+
+  const REWARD_POOL = Object.keys(CARD_DEFS).filter(id => CARD_DEFS[id].rarity !== 'starter');
+
+  // 8 Relics (includes all 6 requested)
+  const RELIC_DEFS = {
+    turtle_shell: {
+      id: 'turtle_shell', name: '海龟甲壳', price: 110,
+      desc: '获得时最大生命与当前生命 +8。',
+      svg: `<svg viewBox="0 0 32 32"><ellipse cx="16" cy="18" rx="12" ry="9" fill="#0d9488" stroke="#5eead4" stroke-width="2"/><path d="M10 15l6-4 6 4-3 6h-6z" fill="#115e59" stroke="#99f6e4" stroke-width="1.5"/></svg>`
+    },
+    tidal_lantern: {
+      id: 'tidal_lantern', name: '深海提灯', price: 130,
+      desc: '每场战斗首回合额外获得 +1 能量。',
+      svg: `<svg viewBox="0 0 32 32"><rect x="11" y="9" width="10" height="14" rx="4" fill="#fbbf24" stroke="#fef08a" stroke-width="2"/><path d="M13 7h6M16 4v3M12 25h8" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/></svg>`
+    },
+    coral_heart: {
+      id: 'coral_heart', name: '珊瑚之心', price: 120,
+      desc: '潮汐每次推进（+1 格）时回复 1 点生命。',
+      svg: `<svg viewBox="0 0 32 32"><path d="M16 26S6 19 6 12a6 6 0 0 1 10-4.4A6 6 0 0 1 26 12c0 7-10 14-10 14z" fill="#fb7185" stroke="#fecdd3" stroke-width="2"/></svg>`
+    },
+    pearl_pass: {
+      id: 'pearl_pass', name: '珍珠商契', price: 95,
+      desc: '商店所有商品与删卡服务享八折优惠。',
+      svg: `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/><circle cx="12.5" cy="12.5" r="3" fill="#ffffff"/></svg>`
+    },
+    sunken_coin: {
+      id: 'sunken_coin', name: '沉船金币', price: 100,
+      desc: '每次战斗胜利额外获得 +10 金币。',
+      svg: `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="#f59e0b" stroke="#fde68a" stroke-width="2"/><text x="16" y="21" text-anchor="middle" font-size="14" font-weight="900" fill="#78350f">G</text></svg>`
+    },
+    abyssal_scale: {
+      id: 'abyssal_scale', name: '深渊鳞片', price: 135,
+      desc: '受到敌人攻击伤害 -1（最低为 0）。',
+      svg: `<svg viewBox="0 0 32 32"><path d="M16 4l10 8-4 14H10L6 12z" fill="#0284c7" stroke="#7dd3fc" stroke-width="2"/><path d="M16 8v14" stroke="#bae6fd" stroke-width="1.5"/></svg>`
+    },
+    ember_coral: {
+      id: 'ember_coral', name: '余烬珊瑚', price: 105,
+      desc: '处于退潮时，每回合开始获得 4 点格挡。',
+      svg: `<svg viewBox="0 0 32 32"><path d="M16 27V14m0 0l-6-7m6 7l6-7m-6 5l-7 2m7-2l7 2" stroke="#fb923c" stroke-width="3" stroke-linecap="round"/></svg>`
+    },
+    sea_compass: {
+      id: 'sea_compass', name: '航海罗盘', price: 125,
+      desc: '每场战斗每打出 4 张牌，抽 1 张牌。',
+      svg: `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="#0f294a" stroke="#38bdf8" stroke-width="2"/><polygon points="16,7 20,16 16,25 12,16" fill="#f43f5e"/><polygon points="16,7 20,16 16,16 12,16" fill="#38bdf8"/></svg>`
+    }
+  };
+
+  // 6 Regular/Elite Enemies + 1 Boss (潮汐巨蟹)
+  const ENEMY_DEFS = {
+    jellyfish: {
+      id: 'jellyfish', name: '浅礁水母', maxHp: 32,
+      moves: [
+        { type: 'attack', dmg: 8, label: '触须电击' },
+        { type: 'defend', block: 6, weak: 1, label: '毒雾护膜' }
+      ],
+      svg: `<svg viewBox="0 0 120 120"><path d="M25 56c0-24 16-38 35-38s35 14 35 38z" fill="#38bdf8" fill-opacity="0.75" stroke="#bae6fd" stroke-width="3"/><circle cx="48" cy="42" r="5" fill="#082f49"/><circle cx="72" cy="42" r="5" fill="#082f49"/><path d="M36 58q-6 20 2 38M52 58q6 22-2 42M68 58q-6 22 2 42M84 58q6 20-2 38" stroke="#7dd3fc" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`
+    },
+    hermit: {
+      id: 'hermit', name: '铁壳寄居蟹', maxHp: 40,
+      moves: [
+        { type: 'defend', block: 8, str: 2, label: '缩壳蓄力' },
+        { type: 'attack', dmg: 10, label: '重钳突刺' },
+        { type: 'attack', dmg: 7, block: 6, label: '稳步横行' }
+      ],
+      svg: `<svg viewBox="0 0 120 120"><path d="M30 72c0-28 22-48 48-42 16 4 22 20 14 36-8 14-26 22-48 20z" fill="#92400e" stroke="#fbbf24" stroke-width="3"/><circle cx="38" cy="76" r="14" fill="#ea580c" stroke="#fed7aa" stroke-width="2.5"/><circle cx="32" cy="72" r="3" fill="#000"/><circle cx="44" cy="72" r="3" fill="#000"/><path d="M24 88l-10 8M38 90l-4 12M54 88l8 12" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/></svg>`
+    },
+    eel: {
+      id: 'eel', name: '深海电鳗', maxHp: 36,
+      moves: [
+        { type: 'attack', dmg: 5, hits: 2, label: '双连放电' },
+        { type: 'debuff', dmg: 6, vuln: 2, label: '高压麻痹' },
+        { type: 'attack', dmg: 11, label: '甩尾雷击' }
+      ],
+      svg: `<svg viewBox="0 0 120 120"><path d="M20 86c16-30 32 10 48-20s28-40 34-26c6 12-10 38-28 48s-36 16-54-2z" fill="#0284c7" stroke="#fde047" stroke-width="3.5"/><circle cx="88" cy="44" r="4" fill="#fef08a"/><path d="M40 30l8 12-6 4 10 12" stroke="#fde047" stroke-width="3" fill="none"/></svg>`
+    },
+    skeleton: {
+      id: 'skeleton', name: '沉船骷髅水手', maxHp: 44,
+      moves: [
+        { type: 'attack', dmg: 11, label: '锈刀劈砍' },
+        { type: 'defend', block: 8, dmg: 6, label: '残舵格挡' },
+        { type: 'buff', str: 3, label: '海盗战吼' }
+      ],
+      svg: `<svg viewBox="0 0 120 120"><circle cx="60" cy="48" r="24" fill="#e2e8f0" stroke="#94a3b8" stroke-width="3"/><circle cx="51" cy="46" r="5" fill="#0f172a"/><circle cx="69" cy="46" r="5" fill="#0f172a"/><path d="M48 62h24M54 58v8M60 58v8M66 58v8" stroke="#0f172a" stroke-width="2.5"/><path d="M30 32h60l-8-14H38z" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/><path d="M26 88l68-14" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/></svg>`
+    },
+    urchin: {
+      id: 'urchin', name: '火山海胆', maxHp: 38,
+      moves: [
+        { type: 'attack', dmg: 9, vuln: 1, label: '灼刺齐射' },
+        { type: 'defend', block: 10, str: 2, label: '岩壳硬化' },
+        { type: 'attack', dmg: 13, label: '热泉爆发' }
+      ],
+      svg: `<svg viewBox="0 0 120 120"><g stroke="#fb923c" stroke-width="4" stroke-linecap="round"><line x1="60" y1="12" x2="60" y2="108"/><line x1="12" y1="60" x2="108" y2="60"/><line x1="24" y1="24" x2="96" y2="96"/><line x1="96" y1="24" x2="24" y2="96"/></g><circle cx="60" cy="60" r="26" fill="#7c2d12" stroke="#fdba74" stroke-width="3"/><circle cx="51" cy="56" r="4" fill="#fde047"/><circle cx="69" cy="56" r="4" fill="#fde047"/></svg>`
+    },
+    lobster: {
+      id: 'lobster', name: '深渊双螯龙虾', maxHp: 74, isElite: true,
+      moves: [
+        { type: 'attack', dmg: 14, label: '裂甲巨螯' },
+        { type: 'defend', block: 12, str: 2, label: '深海铁甲' },
+        { type: 'attack', dmg: 8, hits: 2, weak: 1, label: '双螯连击' }
+      ],
+      svg: `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="68" rx="28" ry="30" fill="#be123c" stroke="#fda4af" stroke-width="3"/><path d="M32 54c-20-12-22-34-4-36 10 0 12 14 8 22z" fill="#e11d48" stroke="#fecdd3" stroke-width="2.5"/><path d="M88 54c20-12 22-34 4-36-10 0-12 14-8 22z" fill="#e11d48" stroke="#fecdd3" stroke-width="2.5"/><circle cx="50" cy="56" r="4" fill="#fef08a"/><circle cx="70" cy="56" r="4" fill="#fef08a"/></svg>`
+    },
+    tide_crab: {
+      id: 'tide_crab', name: '潮汐巨蟹', maxHp: 112, isBoss: true,
+      moves: [
+        { type: 'attack', dmg: 13, weak: 1, label: '潮汐重钳' },
+        { type: 'defend', block: 14, str: 2, label: '巨壳筑垒' },
+        { type: 'attack', dmg: 9, hits: 2, tideShift: 2, label: '怒潮拍击(潮+2)' },
+        { type: 'debuff', dmg: 12, vuln: 2, label: '渊海震荡' }
+      ],
+      svg: `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="70" rx="38" ry="26" fill="#9f1239" stroke="#38bdf8" stroke-width="3.5"/><path d="M24 58C6 42 8 16 26 16c12 0 14 18 10 28z" fill="#e11d48" stroke="#7dd3fc" stroke-width="3"/><path d="M96 58c18-16 16-42-2-42-12 0-14 18-10 28z" fill="#e11d48" stroke="#7dd3fc" stroke-width="3"/><circle cx="46" cy="58" r="5" fill="#fde047"/><circle cx="74" cy="58" r="5" fill="#fde047"/><path d="M44 76q16 10 32 0" stroke="#bae6fd" stroke-width="3" fill="none"/><path d="M24 88l-12 14M38 94l-6 14M82 94l6 14M96 88l12 14" stroke="#fb7185" stroke-width="4" stroke-linecap="round"/></svg>`
+    }
+  };
+
+  const PLAYER_SVG = `<svg viewBox="0 0 120 120"><circle cx="60" cy="46" r="24" fill="#0c4a6e" stroke="#38bdf8" stroke-width="3.5"/><circle cx="60" cy="46" r="14" fill="#082f49" stroke="#7dd3fc" stroke-width="2"/><rect x="52" y="42" width="16" height="8" rx="4" fill="#22d3ee"/><path d="M34 98c2-20 12-30 26-30s24 10 26 30z" fill="#0369a1" stroke="#bae6fd" stroke-width="3"/><path d="M84 62l18-24" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/><polygon points="102,38 95,40 100,46" fill="#fde047"/></svg>`;
+
+  const TREASURE_SVG = `<svg width="42" height="36" viewBox="0 0 42 36"><rect x="4" y="12" width="34" height="20" rx="4" fill="#b45309" stroke="#fde68a" stroke-width="2"/><path d="M4 16h34" stroke="#fbbf24" stroke-width="2.5"/><rect x="17" y="13" width="8" height="7" rx="1.5" fill="#fef08a"/><path d="M8 12c2-6 24-6 26 0" fill="#d97706" stroke="#fde68a" stroke-width="2"/></svg>`;
+
+  // 12-node Act 1 Map: 6 Battles, 1 Elite, 1 Rest, 1 Shop, 2 Events, 1 Boss
+  const MAP_NODES = [
+    { id: 'n0',  type: 'battle', name: '浅海巡哨', x: 9,  y: 50, next: ['n1', 'n2'], enemies: ['jellyfish'] },
+    { id: 'n1',  type: 'battle', name: '珊瑚礁群', x: 23, y: 28, next: ['n3', 'n4'], enemies: ['hermit'] },
+    { id: 'n2',  type: 'event',  name: '沉船残骸', x: 23, y: 72, next: ['n4', 'n5'], eventId: 'sunken_vault' },
+    { id: 'n3',  type: 'event',  name: '深海神龛', x: 38, y: 18, next: ['n6'],       eventId: 'abyss_shrine' },
+    { id: 'n4',  type: 'battle', name: '涡流海沟', x: 38, y: 50, next: ['n6', 'n7'], enemies: ['eel'] },
+    { id: 'n5',  type: 'battle', name: '暗礁浅滩', x: 38, y: 82, next: ['n7'],       enemies: ['skeleton'] },
+    { id: 'n6',  type: 'elite',  name: '渊海霸主', x: 54, y: 30, next: ['n8', 'n9'], enemies: ['lobster'] },
+    { id: 'n7',  type: 'shop',   name: '珊瑚黑市', x: 54, y: 70, next: ['n8', 'n9'] },
+    { id: 'n8',  type: 'battle', name: '巨浪海峡', x: 69, y: 30, next: ['n10'],      enemies: ['urchin', 'jellyfish'] },
+    { id: 'n9',  type: 'battle', name: '热泉海岭', x: 69, y: 70, next: ['n10'],      enemies: ['skeleton', 'eel'] },
+    { id: 'n10', type: 'rest',   name: '灯塔锚地', x: 81, y: 50, next: ['n11'] },
+    { id: 'n11', type: 'boss',   name: '潮汐巨蟹', x: 92, y: 50, next: [],           enemies: ['tide_crab'] }
+  ];
+
+  const NODE_TYPE_META = {
+    battle: { icon: '⚔️', label: '战斗' },
+    elite:  { icon: '👑', label: '精英' },
+    rest:   { icon: '🔥', label: '休息' },
+    shop:   { icon: '🛒', label: '商店' },
+    event:  { icon: '❓', label: '事件' },
+    boss:   { icon: '🦀', label: 'BOSS' }
+  };
+
+  const EVENTS = {
+    sunken_vault: {
+      title: '沉船宝库',
+      desc: '退潮露出一艘古老商船的船长室。锈蚀的保险箱隐约闪着金光，而一旁的防水木箱里装着航海补给与秘卷。',
+      choices: [
+        {
+          title: '撬开船长保险箱',
+          desc: '获得 45 金币，但触发机关失去 8 点生命。',
+          run: () => {
+            G.gold += 45;
+            G.hp = Math.max(1, G.hp - 8);
+            showToast('获得 45 金币，失去 8 点生命');
+            finishCurrentNode();
+          }
+        },
+        {
+          title: '搜寻补给与海图秘卷',
+          desc: '回复 15 点生命，随机获得 1 张水系或火系卡牌。',
+          run: () => {
+            G.hp = Math.min(G.maxHp, G.hp + 15);
+            const wfPool = REWARD_POOL.filter(id => CARD_DEFS[id].element !== 'neutral');
+            const pick = wfPool[Math.floor(Math.random() * wfPool.length)];
+            G.deck.push(makeCard(pick));
+            showToast(`回复 15 生命，获得【${CARD_DEFS[pick].name}】`);
+            finishCurrentNode();
+          }
+        }
+      ]
+    },
+    abyss_shrine: {
+      title: '深海神龛',
+      desc: '珊瑚礁深处矗立着一座发着幽蓝微光的潮汐神龛。古老铭文提示：献上鲜血可换取海神遗物，或在此静心淬炼一张牌。',
+      choices: [
+        {
+          title: '献祭鲜血祈求遗物',
+          desc: '失去 10 点生命，获得 1 件随机未拥有的遗物。',
+          run: () => {
+            G.hp = Math.max(1, G.hp - 10);
+            const r = grantRandomRelic();
+            showToast(r ? `失去 10 生命，获得遗物【${r.name}】` : '失去 10 生命，改为获得 40 金币');
+            if (!r) G.gold += 40;
+            finishCurrentNode();
+          }
+        },
+        {
+          title: '在神龛前淬炼卡牌',
+          desc: '免费选择牌组中 1 张未升级的卡牌进行升级（+）。',
+          run: () => {
+            openCardPicker('选择 1 张卡牌进行升级', G.deck.filter(c => !c.upgraded), card => {
+              card.upgraded = true;
+              showToast(`已升级【${CARD_DEFS[card.id].name}+】`);
+              finishCurrentNode();
+            }, () => finishCurrentNode());
+          }
+        }
+      ]
+    }
+  };
+
+  // =========================================================================
+  // 2. GAME STATE & HELPERS
+  // =========================================================================
+
+  let uidSeq = 1;
+  let G = null; // Global run state
+  let timerHandle = null;
+
+  function makeCard(id, upgraded = false) {
+    return { uid: uidSeq++, id, upgraded };
+  }
+
+  function cardStats(card) {
+    const def = CARD_DEFS[card.id];
+    return card.upgraded ? def.up : def.base;
+  }
+
+  function hasRelic(id) {
+    return G && G.relics.includes(id);
+  }
+
+  function grantRelic(id) {
+    if (!G || G.relics.includes(id)) return null;
+    G.relics.push(id);
+    if (id === 'turtle_shell') {
+      G.maxHp += 8;
+      G.hp += 8;
+    }
+    return RELIC_DEFS[id];
+  }
+
+  function grantRandomRelic() {
+    const avail = Object.keys(RELIC_DEFS).filter(id => !G.relics.includes(id));
+    if (!avail.length) return null;
+    const id = avail[Math.floor(Math.random() * avail.length)];
+    return grantRelic(id);
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function startNewRun() {
+    uidSeq = 1;
+    G = {
+      screen: 'map', // menu | map | combat | reward | rest | shop | event | victory | defeat
+      hp: 70,
+      maxHp: 70,
+      gold: 80,
+      relics: [],
+      deck: [
+        makeCard('water_slash'), makeCard('water_slash'), makeCard('water_slash'), makeCard('water_slash'),
+        makeCard('reef_shield'), makeCard('reef_shield'), makeCard('reef_shield'), makeCard('reef_shield'),
+        makeCard('ebb_spark'),
+        makeCard('current_pull')
+      ],
+      visited: [],
+      currentNodeId: null,
+      kills: 0,
+      startTime: Date.now(),
+      elapsedSec: 0,
+      combat: null,
+      reward: null,
+      shop: null,
+      modal: null
+    };
+    // Grant starter relic: 海龟甲壳 (+8 HP -> 78/78)
+    grantRelic('turtle_shell');
+
+    if (timerHandle) clearInterval(timerHandle);
+    timerHandle = setInterval(() => {
+      if (G && !['menu', 'victory', 'defeat'].includes(G.screen)) {
+        G.elapsedSec = Math.floor((Date.now() - G.startTime) / 1000);
+        const tEl = document.getElementById('hud-timer');
+        if (tEl) tEl.textContent = formatTime(G.elapsedSec);
+      }
+    }, 1000);
+
+    render();
+    showToast('新航程启航！获得初始遗物【海龟甲壳】(+8 生命)');
+  }
+
+  function getAvailableNodeIds() {
+    if (!G.currentNodeId) return ['n0'];
+    const cur = MAP_NODES.find(n => n.id === G.currentNodeId);
+    return cur ? cur.next : [];
+  }
+
+  function enterNode(nodeId) {
+    const avail = getAvailableNodeIds();
+    if (!avail.includes(nodeId)) return;
+    const node = MAP_NODES.find(n => n.id === nodeId);
+    G.currentNodeId = nodeId;
+    if (!G.visited.includes(nodeId)) G.visited.push(nodeId);
+
+    if (node.type === 'battle' || node.type === 'elite' || node.type === 'boss') {
+      startCombat(node);
+    } else if (node.type === 'rest') {
+      G.screen = 'rest';
+      render();
+    } else if (node.type === 'shop') {
+      initShop();
+      G.screen = 'shop';
+      render();
+    } else if (node.type === 'event') {
+      G.screen = 'event';
+      render();
+    }
+  }
+
+  function finishCurrentNode() {
+    G.combat = null;
+    G.reward = null;
+    G.shop = null;
+    G.modal = null;
+    G.screen = 'map';
+    render();
+  }
+
+  // =========================================================================
+  // 3. COMBAT ENGINE & TIDE MECHANICS
+  // =========================================================================
+
+  function getTideInfo(tideIdx) {
+    return TIDE_SLOTS[((tideIdx % 5) + 5) % 5];
+  }
+
+  function addLog(text, cls = '') {
+    if (!G.combat) return;
+    G.combat.log.unshift({ text, cls });
+    if (G.combat.log.length > 30) G.combat.log.pop();
+  }
+
+  function shiftTide(delta, reason) {
+    if (!G.combat || delta === 0) return;
+    const c = G.combat;
+    const steps = Math.abs(delta);
+    const dir = delta > 0 ? 1 : -1;
+    for (let i = 0; i < steps; i++) {
+      c.tide = (c.tide + dir + 5) % 5;
+      // Relic: 珊瑚之心 — 潮汐推进 (+1) 时回 1 血
+      if (dir > 0 && hasRelic('coral_heart') && G.hp < G.maxHp) {
+        G.hp = Math.min(G.maxHp, G.hp + 1);
+        addLog('【珊瑚之心】潮汐推进，回复 1 点生命', 'good');
+      }
+    }
+    const info = getTideInfo(c.tide);
+    addLog(`${reason} → 潮汐变为【${info.label}】(${c.tide + 1}/5)`, 'tide');
+  }
+
+  function startCombat(node) {
+    const enemies = node.enemies.map((eid, idx) => {
+      const def = ENEMY_DEFS[eid];
+      return {
+        uid: idx + 1,
+        id: eid,
+        name: def.name,
+        hp: def.maxHp,
+        maxHp: def.maxHp,
+        block: 0,
+        str: 0,
+        weak: 0,
+        vuln: 0,
+        moveIdx: 0,
+        isElite: !!def.isElite,
+        isBoss: !!def.isBoss
+      };
+    });
+
+    G.combat = {
+      node,
+      turn: 0,
+      tide: 2, // Start at 平潮 (index 2)
+      energy: 3,
+      maxEnergy: 3,
+      block: 0,
+      str: 0,
+      weak: 0,
+      vuln: 0,
+      powers: { tideRes: 0, highArmor: 0, ebbBurn: 0, turnBlock: 0 },
+      cardsPlayedCount: 0,
+      drawPile: shuffle(G.deck.map(c => ({ ...c }))),
+      hand: [],
+      discardPile: [],
+      enemies,
+      targetIdx: 0,
+      log: [],
+      busy: false
+    };
+
+    G.screen = 'combat';
+    addLog(`遭遇【${node.name}】！初始潮汐：平潮 (3/5)`, 'tide');
+    startPlayerTurn();
+  }
+
+  function startPlayerTurn() {
+    const c = G.combat;
+    c.turn += 1;
+    c.block = 0;
+    c.energy = c.maxEnergy;
+
+    // Auto-advance tide +1 every turn from turn 2 onward
+    if (c.turn > 1) {
+      shiftTide(1, `第 ${c.turn} 回合潮汐自动推进`);
+    }
+
+    // Relic: 深海提灯 (首回合 +1 能量)
+    if (c.turn === 1 && hasRelic('tidal_lantern')) {
+      c.energy += 1;
+      addLog('【深海提灯】首回合能量 +1！', 'good');
+    }
+
+    // Relic: 余烬珊瑚 (退潮回合初 +4 格挡)
+    if (getTideInfo(c.tide).state === 'low' && hasRelic('ember_coral')) {
+      c.block += 4;
+      addLog('【余烬珊瑚】退潮护佑，获得 4 点格挡', 'good');
+    }
+
+    // Powers at turn start
+    if (c.powers.turnBlock > 0) {
+      c.block += c.powers.turnBlock;
+      addLog(`【深潜铁律】获得 ${c.powers.turnBlock} 点格挡`, 'good');
+    }
+    if (c.powers.highArmor > 0 && getTideInfo(c.tide).state === 'high') {
+      c.block += c.powers.highArmor;
+      addLog(`【海神之怒】涨潮赐福，获得 ${c.powers.highArmor} 点格挡`, 'good');
+    }
+
+    drawCards(5);
+    ensureValidTarget();
+    render();
+  }
+
+  function drawCards(n) {
+    const c = G.combat;
+    for (let i = 0; i < n; i++) {
+      if (c.hand.length >= 9) break;
+      if (c.drawPile.length === 0) {
+        if (c.discardPile.length === 0) break;
+        c.drawPile = shuffle(c.discardPile);
+        c.discardPile = [];
+      }
+      c.hand.push(c.drawPile.pop());
+    }
+  }
+
+  function ensureValidTarget() {
+    const c = G.combat;
+    if (!c) return;
+    if (!c.enemies[c.targetIdx] || c.enemies[c.targetIdx].hp <= 0) {
+      const aliveIdx = c.enemies.findIndex(e => e.hp > 0);
+      c.targetIdx = aliveIdx >= 0 ? aliveIdx : 0;
+    }
+  }
+
+  function calcCardDamage(card, targetEnemy) {
+    const def = CARD_DEFS[card.id];
+    const st = cardStats(card);
+    if (st.dmg == null) return null;
+    const c = G.combat;
+    let val = st.dmg + c.str;
+    const tideState = getTideInfo(c.tide).state;
+    if (def.element === 'water' && tideState === 'high') val = Math.floor(val * 1.5);
+    if (def.element === 'fire'  && tideState === 'low')  val = Math.floor(val * 1.5);
+    if (c.weak > 0) val = Math.floor(val * 0.75);
+    if (targetEnemy && targetEnemy.vuln > 0) val = Math.floor(val * 1.5);
+    return Math.max(0, val);
+  }
+
+  function calcCardBlock(card) {
+    const def = CARD_DEFS[card.id];
+    const st = cardStats(card);
+    if (st.block == null) return null;
+    const c = G.combat;
+    let val = st.block;
+    const tideState = getTideInfo(c.tide).state;
+    if (def.element === 'water' && tideState === 'high') val = Math.floor(val * 1.5);
+    if (def.element === 'fire'  && tideState === 'low')  val = Math.floor(val * 1.5);
+    return Math.max(0, val);
+  }
+
+  function calcEnemyAttackDmg(enemy, baseDmg) {
+    const c = G.combat;
+    let val = baseDmg + enemy.str;
+    // High Tide reduces enemy attack by 2
+    if (getTideInfo(c.tide).state === 'high') val -= 2;
+    if (enemy.weak > 0) val = Math.floor(val * 0.75);
+    if (c.vuln > 0) val = Math.floor(val * 1.5);
+    if (hasRelic('abyssal_scale')) val -= 1;
+    return Math.max(0, val);
+  }
+
+  function dealDamageToEnemy(enemy, dmg, sourceName) {
+    if (enemy.hp <= 0) return;
+    let rem = dmg;
+    if (enemy.block > 0) {
+      const blocked = Math.min(enemy.block, rem);
+      enemy.block -= blocked;
+      rem -= blocked;
+    }
+    if (rem > 0) {
+      enemy.hp = Math.max(0, enemy.hp - rem);
+    }
+    addLog(`${sourceName} 对【${enemy.name}】造成 ${dmg} 点伤害${enemy.hp <= 0 ? '（击杀！）' : ''}`, 'dmg');
+    if (enemy.hp <= 0) {
+      G.kills += 1;
+    }
+  }
+
+  function playCard(handIdx) {
+    const c = G.combat;
+    if (!c || c.busy) return;
+    const card = c.hand[handIdx];
+    if (!card) return;
+    const def = CARD_DEFS[card.id];
+    const st = cardStats(card);
+    if (c.energy < def.cost) {
+      showToast('能量不足！');
+      return;
+    }
+
+    ensureValidTarget();
+    const target = c.enemies[c.targetIdx];
+    const tideBefore = getTideInfo(c.tide).state;
+
+    // Spend energy & remove from hand
+    c.energy -= def.cost;
+    c.hand.splice(handIdx, 1);
+
+    // Compute values BEFORE tide shift (so player gets exact number shown on card)
+    const dmgVal = calcCardDamage(card, target);
+    const blkVal = calcCardBlock(card);
+
+    // Apply effects
+    if (dmgVal !== null && target) {
+      const hits = st.hits || 1;
+      for (let h = 0; h < hits; h++) {
+        if (target.hp > 0) dealDamageToEnemy(target, dmgVal, `【${def.name}】`);
+      }
+    }
+    if (blkVal !== null) {
+      c.block += blkVal;
+      addLog(`【${def.name}】获得 ${blkVal} 点格挡`, 'good');
+    }
+    if (st.vuln && target && target.hp > 0) {
+      target.vuln += st.vuln;
+      addLog(`对【${target.name}】施加 ${st.vuln} 层易伤`);
+    }
+    if (st.weak && target && target.hp > 0) {
+      target.weak += st.weak;
+      addLog(`对【${target.name}】施加 ${st.weak} 层虚弱`);
+    }
+    if (st.weakLow && tideBefore === 'low' && target && target.hp > 0) {
+      target.weak += st.weakLow;
+      addLog(`退潮特效：对【${target.name}】施加 ${st.weakLow} 层虚弱`, 'tide');
+    }
+    if (st.str) {
+      c.str += st.str;
+      addLog(`获得 ${st.str} 点力量`, 'good');
+    }
+    if (st.energy) {
+      c.energy += st.energy;
+      addLog(`获得 ${st.energy} 点能量`, 'good');
+    }
+    if (st.energyLow && tideBefore === 'low') {
+      c.energy += st.energyLow;
+      addLog(`退潮特效：额外获得 ${st.energyLow} 点能量`, 'tide');
+    }
+    if (st.healHigh && tideBefore === 'high') {
+      G.hp = Math.min(G.maxHp, G.hp + st.healHigh);
+      addLog(`涨潮特效：回复 ${st.healHigh} 点生命`, 'good');
+    }
+    if (st.draw) {
+      drawCards(st.draw);
+    }
+    if (st.drawHigh && tideBefore === 'high') {
+      drawCards(st.drawHigh);
+      addLog(`涨潮特效：额外抽 ${st.drawHigh} 张牌`, 'tide');
+    }
+
+    // Power card activation (exhausts for this combat)
+    if (def.type === 'power' && st.powerKey) {
+      c.powers[st.powerKey] = (c.powers[st.powerKey] || 0) + st.powerVal;
+      addLog(`能力生效：【${def.name}】`, 'good');
+    } else {
+      c.discardPile.push(card);
+    }
+
+    // Trigger Tide Tag shift + Power reactions
+    const tagDelta = TIDE_TAG_META[def.tideTag].delta;
+    if (tagDelta !== 0) {
+      shiftTide(tagDelta, `打出${tagDelta > 0 ? '潮卡' : '汐卡'}【${def.name}】`);
+    }
+    if (def.tideTag === 'tide+' && c.powers.tideRes > 0) {
+      c.block += c.powers.tideRes;
+      addLog(`【潮汐共鸣】获得 ${c.powers.tideRes} 点格挡`, 'good');
+    }
+    if (def.tideTag === 'tide-' && c.powers.ebbBurn > 0) {
+      const alive = c.enemies.filter(e => e.hp > 0);
+      if (alive.length > 0) {
+        const randE = alive[Math.floor(Math.random() * alive.length)];
+        dealDamageToEnemy(randE, c.powers.ebbBurn, '【退潮炽心】');
+      }
+    }
+
+    // Relic: 航海罗盘 (每打 4 张牌抽 1 张)
+    c.cardsPlayedCount += 1;
+    if (hasRelic('sea_compass') && c.cardsPlayedCount % 4 === 0) {
+      drawCards(1);
+      addLog('【航海罗盘】打出 4 张牌，额外抽 1 张！', 'good');
+    }
+
+    // Check victory
+    if (c.enemies.every(e => e.hp <= 0)) {
+      handleCombatWin();
+      return;
+    }
+
+    ensureValidTarget();
+    render();
+  }
+
+  function endPlayerTurn() {
+    const c = G.combat;
+    if (!c || c.busy) return;
+    c.busy = true;
+
+    // Discard hand
+    while (c.hand.length > 0) {
+      c.discardPile.push(c.hand.pop());
+    }
+
+    // Tick down player debuffs at end of player turn
+    if (c.weak > 0) c.weak -= 1;
+    if (c.vuln > 0) c.vuln -= 1;
+
+    // Enemies act
+    for (const enemy of c.enemies) {
+      if (enemy.hp <= 0) continue;
+      enemy.block = 0;
+      const def = ENEMY_DEFS[enemy.id];
+      const move = def.moves[enemy.moveIdx % def.moves.length];
+
+      if (move.block) {
+        enemy.block += move.block;
+        addLog(`【${enemy.name}】使用${move.label}，获得 ${move.block} 格挡`);
+      }
+      if (move.str) {
+        enemy.str += move.str;
+        addLog(`【${enemy.name}】力量 +${move.str}`);
+      }
+      if (move.dmg) {
+        const hits = move.hits || 1;
+        const perHit = calcEnemyAttackDmg(enemy, move.dmg);
+        for (let h = 0; h < hits; h++) {
+          let rem = perHit;
+          if (c.block > 0) {
+            const blocked = Math.min(c.block, rem);
+            c.block -= blocked;
+            rem -= blocked;
+          }
+          if (rem > 0) {
+            G.hp = Math.max(0, G.hp - rem);
+          }
+        }
+        addLog(`【${enemy.name}】使用${move.label}，造成 ${perHit}${hits > 1 ? `×${hits}` : ''} 点伤害`, 'dmg');
+      }
+      if (move.weak) {
+        c.weak += move.weak;
+        addLog(`【${enemy.name}】施加了 ${move.weak} 层虚弱`, 'dmg');
+      }
+      if (move.vuln) {
+        c.vuln += move.vuln;
+        addLog(`【${enemy.name}】施加了 ${move.vuln} 层易伤`, 'dmg');
+      }
+      if (move.tideShift) {
+        shiftTide(move.tideShift, `【${enemy.name}】${move.label}`);
+      }
+
+      if (enemy.weak > 0) enemy.weak -= 1;
+      if (enemy.vuln > 0) enemy.vuln -= 1;
+      enemy.moveIdx += 1;
+
+      if (G.hp <= 0) break;
+    }
+
+    c.busy = false;
+    if (G.hp <= 0) {
+      G.elapsedSec = Math.floor((Date.now() - G.startTime) / 1000);
+      G.screen = 'defeat';
+      render();
+      return;
+    }
+
+    startPlayerTurn();
+  }
+
+  function handleCombatWin() {
+    const c = G.combat;
+    const node = c.node;
+
+    // Boss defeated -> Victory screen!
+    if (node.type === 'boss') {
+      G.elapsedSec = Math.floor((Date.now() - G.startTime) / 1000);
+      G.screen = 'victory';
+      render();
+      return;
+    }
+
+    const baseGold = node.type === 'elite' ? 35 : 18 + Math.floor(Math.random() * 8);
+    const lowTideBonus = getTideInfo(c.tide).state === 'low' ? 8 : 0;
+    const relicBonus = hasRelic('sunken_coin') ? 10 : 0;
+    const totalGold = baseGold + lowTideBonus + relicBonus;
+    G.gold += totalGold;
+
+    // Drop a relic on elite, first battle, or 45% chance on regular battles
+    let droppedRelic = null;
+    const shouldDropRelic = node.type === 'elite' || G.visited.length === 1 || Math.random() < 0.45;
+    if (shouldDropRelic) {
+      const avail = Object.keys(RELIC_DEFS).filter(id => !G.relics.includes(id));
+      if (avail.length > 0) {
+        droppedRelic = avail[Math.floor(Math.random() * avail.length)];
+      }
+    }
+
+    // 3 unique random card choices
+    const choices = shuffle(REWARD_POOL).slice(0, 3).map(id => makeCard(id));
+
+    G.reward = {
+      baseGold,
+      lowTideBonus,
+      relicBonus,
+      totalGold,
+      droppedRelic,
+      relicClaimed: false,
+      cards: choices,
+      cardPicked: false
+    };
+    G.screen = 'reward';
+    render();
+  }
+
+  // =========================================================================
+  // 4. SHOP & MODAL HELPERS
+  // =========================================================================
+
+  function shopPrice(base) {
+    return hasRelic('pearl_pass') ? Math.floor(base * 0.8) : base;
+  }
+
+  function initShop() {
+    const cardIds = shuffle(REWARD_POOL).slice(0, 4);
+    const cards = cardIds.map(id => {
+      const def = CARD_DEFS[id];
+      const base = def.rarity === 'rare' ? 85 : def.rarity === 'uncommon' ? 60 : 45;
+      return { card: makeCard(id), basePrice: base, sold: false };
+    });
+    const availRelics = shuffle(Object.keys(RELIC_DEFS).filter(id => !G.relics.includes(id))).slice(0, 2);
+    const relics = availRelics.map(id => ({ id, basePrice: RELIC_DEFS[id].price, sold: false }));
+    G.shop = { cards, relics, removed: false, removeBasePrice: 50 };
+  }
+
+  function openCardPicker(title, cards, onPick, onCancel) {
+    G.modal = { kind: 'picker', title, cards, onPick, onCancel };
+    render();
+  }
+
+  function openPileModal(title, cards) {
+    G.modal = { kind: 'view', title, cards };
+    render();
+  }
+
+  function closeModal() {
+    if (G.modal && G.modal.onCancel) {
+      const cb = G.modal.onCancel;
+      G.modal = null;
+      cb();
+      return;
+    }
+    G.modal = null;
+    render();
+  }
+
+  // =========================================================================
+  // 5. RENDERING
+  // =========================================================================
+
+  function formatCardDesc(card, inCombat) {
+    const def = CARD_DEFS[card.id];
+    const st = cardStats(card);
+    let text = def.desc(st);
+    if (text.includes('{D}')) {
+      const baseD = st.dmg;
+      if (inCombat && G.combat) {
+        const curD = calcCardDamage(card, G.combat.enemies[G.combat.targetIdx]);
+        const cls = curD > baseD ? 'val-up' : curD < baseD ? 'val-down' : '';
+        text = text.replace('{D}', `<span class="${cls}">${curD}</span>`);
+      } else {
+        text = text.replace('{D}', `<b>${baseD}</b>`);
+      }
+    }
+    if (text.includes('{B}')) {
+      const baseB = st.block;
+      if (inCombat && G.combat) {
+        const curB = calcCardBlock(card);
+        const cls = curB > baseB ? 'val-up' : curB < baseB ? 'val-down' : '';
+        text = text.replace('{B}', `<span class="${cls}">${curB}</span>`);
+      } else {
+        text = text.replace('{B}', `<b>${baseB}</b>`);
+      }
+    }
+    return text;
+  }
+
+  function renderCardHTML(card, opts = {}) {
+    const def = CARD_DEFS[card.id];
+    const tag = TIDE_TAG_META[def.tideTag];
+    const elMeta = ELEMENT_META[def.element];
+    const inCombat = !!opts.inCombat;
+    let boosted = false;
+    if (inCombat && G.combat) {
+      const st = getTideInfo(G.combat.tide).state;
+      if ((def.element === 'water' && st === 'high') || (def.element === 'fire' && st === 'low')) {
+        boosted = true;
+      }
+    }
+    const disabled = opts.disabled ? 'disabled' : '';
+    const dataAttr = opts.dataAttr || '';
+    return `
+      <div class="card el-${def.element} ${boosted ? 'boosted' : ''} ${disabled}" ${dataAttr}>
+        <div>
+          <div class="card-top">
+            <div class="card-cost">${def.cost}</div>
+            <div class="card-name ${card.upgraded ? 'upgraded' : ''}">${def.name}${card.upgraded ? '+' : ''}</div>
+          </div>
+          <div class="card-badges">
+            <span class="tag-pill tag-type">${elMeta.icon}${TYPE_META[def.type]}</span>
+            <span class="tag-pill ${tag.cls}">${tag.label}</span>
+          </div>
+        </div>
+        <div class="card-art">${def.art}</div>
+        <div class="card-desc">${formatCardDesc(card, inCombat)}</div>
+      </div>
+    `;
+  }
+
+  function renderHUD() {
+    if (!G || G.screen === 'menu') return '';
+    const relicsHtml = G.relics.map(id => {
+      const r = RELIC_DEFS[id];
+      return `<div class="relic-icon" data-tip-title="${r.name}" data-tip-body="${r.desc}">${r.svg}</div>`;
+    }).join('');
+    return `
+      <header class="hud">
+        <div class="hud-left">
+          <div class="brand-mini">🌊 潮汐牌局</div>
+          <div class="stat-pill hp">❤️ ${G.hp} / ${G.maxHp}</div>
+          <div class="stat-pill gold">💰 ${G.gold}</div>
+          <div class="stat-pill floor">🧭 节点 ${G.visited.length}/12 · ⏱ <span id="hud-timer">${formatTime(G.elapsedSec)}</span></div>
+        </div>
+        <div class="hud-mid">
+          <div class="relic-bar" title="遗物栏">${relicsHtml || '<span style="font-size:12px;color:#64748b;">暂无遗物</span>'}</div>
+        </div>
+        <div class="hud-right">
+          <button class="btn btn-ghost" data-action="view-deck">🃏 牌组 (${G.deck.length})</button>
+          <button class="btn btn-ghost" data-action="restart">↻ 重开</button>
+        </div>
+      </header>
+    `;
+  }
+
+  function renderMenu() {
+    return `
+      <section class="menu-screen">
+        <div class="menu-logo">
+          <svg width="86" height="86" viewBox="0 0 86 86">
+            <circle cx="43" cy="43" r="39" fill="#082444" stroke="#38bdf8" stroke-width="3"/>
+            <path d="M12 49q15-16 31 0t31 0" fill="none" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>
+            <path d="M16 61q13-12 27 0t27 0" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="43" cy="27" r="9" fill="#fbbf24" stroke="#fef08a" stroke-width="2"/>
+          </svg>
+          <div class="menu-title">潮汐牌局 · Tidebound</div>
+          <div class="menu-sub">深海肉鸽构筑卡牌 · 第一幕（12 节点完整航程）</div>
+        </div>
+
+        <div class="menu-guide">
+          <div class="guide-card high">
+            <h3>🌊 涨潮（第 4–5 格）</h3>
+            <p>水系卡牌伤害与格挡 <b>+50%</b>，且敌人所有攻击伤害 <b>-2</b>。打出【潮 +1】牌可主动推高潮位。</p>
+          </div>
+          <div class="guide-card mid">
+            <h3>⚖️ 平潮（第 3 格）</h3>
+            <p>潮汐平静，无特殊加成。战斗中每回合开始时，潮汐槽自动向前推进 <b>+1 格</b> 并循环流转。</p>
+          </div>
+          <div class="guide-card low">
+            <h3>🔥 退潮（第 1–2 格）</h3>
+            <p>火系卡牌伤害与格挡 <b>+50%</b>，且礁底露出宝藏：退潮时赢得战斗额外获得 <b>+8 金币</b>！打出【汐 -1】可拉低潮位。</p>
+          </div>
+        </div>
+
+        <button class="btn btn-primary menu-start-btn" data-action="start-run">⚓ 开始新航程</button>
+        <div class="menu-foot">24 张卡牌 · 7 种深海敌手（含 BOSS 潮汐巨蟹）· 8 件遗物 · 纯单文件离线运行</div>
+      </section>
+    `;
+  }
+
+  function renderMap() {
+    const avail = getAvailableNodeIds();
+    const lines = [];
+    for (const n of MAP_NODES) {
+      for (const nxtId of n.next) {
+        const m = MAP_NODES.find(x => x.id === nxtId);
+        const isNext = (n.id === G.currentNodeId && avail.includes(nxtId));
+        const isDone = G.visited.includes(n.id) && G.visited.includes(nxtId);
+        const stroke = isNext ? '#38bdf8' : isDone ? '#34d399' : 'rgba(148,163,184,0.32)';
+        const dash = isNext ? '6 4' : isDone ? 'none' : '4 5';
+        lines.push(`<line x1="${n.x}%" y1="${n.y}%" x2="${m.x}%" y2="${m.y}%" stroke="${stroke}" stroke-width="${isNext ? 3 : 2}" stroke-dasharray="${dash}"/>`);
+      }
+    }
+
+    const nodesHtml = MAP_NODES.map(n => {
+      const meta = NODE_TYPE_META[n.type];
+      const visited = G.visited.includes(n.id);
+      const isCur = G.currentNodeId === n.id;
+      const isAvail = avail.includes(n.id);
+      const cls = [
+        'map-node',
+        n.type,
+        visited ? 'visited' : '',
+        isCur ? 'current' : '',
+        isAvail ? 'available' : ''
+      ].join(' ');
+      return `
+        <div class="${cls}" style="left:${n.x}%;top:${n.y}%;" ${isAvail ? `data-enter-node="${n.id}"` : ''}>
+          <div class="node-ico">${meta.icon}</div>
+          <div class="node-name">${n.name}</div>
+          <div class="node-type">${meta.label}</div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <section class="map-screen">
+        <div class="map-header">
+          <h2>🗺️ 第一幕 · 深海航线图（共 12 节点）</h2>
+          <div class="map-legend">
+            <span>⚔️ 战斗 ×6</span>
+            <span>👑 精英 ×1</span>
+            <span>❓ 事件 ×2</span>
+            <span>🛒 商店 ×1</span>
+            <span>🔥 休息 ×1</span>
+            <span>🦀 BOSS ×1</span>
+          </div>
+        </div>
+        <div class="map-board">
+          <svg class="map-svg">${lines.join('')}</svg>
+          ${nodesHtml}
+        </div>
+        <div style="font-size:13px;color:var(--text-dim);">
+          ${G.currentNodeId ? '点击发光的下一站节点继续航行' : '点击【浅海巡哨】开启你的第一场潮汐战斗'}
+        </div>
+      </section>
+    `;
+  }
+
+  function renderCombat() {
+    const c = G.combat;
+    const tideInfo = getTideInfo(c.tide);
+    const nextTide = getTideInfo(c.tide + 1);
+
+    const slotsHtml = TIDE_SLOTS.map(s => `
+      <div class="tide-slot ${s.state} ${s.idx === c.tide ? 'active' : ''}">
+        <div class="slot-num">${s.idx + 1}</div>
+        <div class="slot-lbl">${s.label}</div>
+      </div>
+    `).join('');
+
+    let effectHtml = '';
+    if (tideInfo.state === 'high') {
+      effectHtml = `
+        <div class="tide-badge high">🌊 水系伤害/格挡 +50%</div>
+        <div class="tide-badge high">🛡️ 敌人攻击 -2</div>
+      `;
+    } else if (tideInfo.state === 'low') {
+      effectHtml = `
+        <div class="tide-badge low">🔥 火系伤害/格挡 +50%</div>
+        <div class="tide-badge low">💰 退潮宝藏：获胜 +8 金币</div>
+      `;
+    } else {
+      effectHtml = `<div class="tide-badge mid">⚖️ 平潮无加成</div>`;
+    }
+
+    // Player statuses
+    const pStatus = [];
+    if (c.block > 0) pStatus.push(`<span class="status-tag block">🛡️ 格挡 ${c.block}</span>`);
+    if (c.str > 0) pStatus.push(`<span class="status-tag str">💪 力量 ${c.str}</span>`);
+    if (c.weak > 0) pStatus.push(`<span class="status-tag weak">🌀 虚弱 ${c.weak}</span>`);
+    if (c.vuln > 0) pStatus.push(`<span class="status-tag vuln">💔 易伤 ${c.vuln}</span>`);
+    if (c.powers.tideRes > 0) pStatus.push(`<span class="status-tag power">🌊 共鸣 +${c.powers.tideRes}</span>`);
+    if (c.powers.highArmor > 0) pStatus.push(`<span class="status-tag power">🔱 海怒 +${c.powers.highArmor}</span>`);
+    if (c.powers.ebbBurn > 0) pStatus.push(`<span class="status-tag power">🔥 炽心 +${c.powers.ebbBurn}</span>`);
+    if (c.powers.turnBlock > 0) pStatus.push(`<span class="status-tag power">⚓ 铁律 +${c.powers.turnBlock}</span>`);
+
+    // Enemies
+    const enemiesHtml = c.enemies.map((e, idx) => {
+      const def = ENEMY_DEFS[e.id];
+      const move = def.moves[e.moveIdx % def.moves.length];
+      let intentCls = move.type;
+      let intentText = '';
+      if (move.dmg) {
+        const d = calcEnemyAttackDmg(e, move.dmg);
+        intentText = `⚔️ ${d}${move.hits > 1 ? `×${move.hits}` : ''}`;
+        if (move.block) intentText += ` + 🛡️${move.block}`;
+        if (move.weak) intentText += ` + 虚弱`;
+        if (move.vuln) intentText += ` + 易伤`;
+        if (move.tideShift) intentText += ` + 潮+${move.tideShift}`;
+      } else if (move.block) {
+        intentText = `🛡️ 格挡 ${move.block}${move.str ? ` + 力${move.str}` : ''}${move.weak ? ` + 虚弱` : ''}`;
+      } else if (move.str) {
+        intentText = `💪 力量 +${move.str}`;
+      }
+
+      const eStatus = [];
+      if (e.block > 0) eStatus.push(`<span class="status-tag block">🛡️ ${e.block}</span>`);
+      if (e.str > 0) eStatus.push(`<span class="status-tag str">💪 ${e.str}</span>`);
+      if (e.weak > 0) eStatus.push(`<span class="status-tag weak">🌀 虚弱 ${e.weak}</span>`);
+      if (e.vuln > 0) eStatus.push(`<span class="status-tag vuln">💔 易伤 ${e.vuln}</span>`);
+
+      const pct = Math.max(0, Math.round((e.hp / e.maxHp) * 100));
+      return `
+        <div class="combatant enemy ${idx === c.targetIdx ? 'targeted' : ''} ${e.hp <= 0 ? 'dead' : ''}" data-select-enemy="${idx}">
+          <div class="intent-pill ${intentCls}" title="${move.label}">${intentText}</div>
+          <div class="avatar-box">${def.svg}</div>
+          <div class="combatant-name">${e.name}${e.isBoss ? ' [BOSS]' : e.isElite ? ' [精英]' : ''}</div>
+          <div class="hp-bar-wrap">
+            <div class="hp-bar-fill" style="width:${pct}%"></div>
+            <div class="hp-bar-text">${e.hp} / ${e.maxHp}</div>
+          </div>
+          <div class="status-row">${eStatus.join('')}</div>
+        </div>
+      `;
+    }).join('');
+
+    const playerPct = Math.max(0, Math.round((G.hp / G.maxHp) * 100));
+    const handHtml = c.hand.map((card, idx) => {
+      const canPlay = c.energy >= CARD_DEFS[card.id].cost && !c.busy;
+      return renderCardHTML(card, {
+        inCombat: true,
+        disabled: !canPlay,
+        dataAttr: `data-play-card="${idx}"`
+      });
+    }).join('');
+
+    const logHtml = c.log.slice(0, 14).map(l => `<div class="log-entry ${l.cls}">${l.text}</div>`).join('');
+
+    return `
+      <section class="combat-screen">
+        <!-- MOST PROMINENT: 5-SLOT TIDE GAUGE -->
+        <div class="tide-banner">
+          <div class="tide-left">
+            <div class="tide-title">🌊 潮汐槽 · 第 ${c.turn} 回合</div>
+            <div class="tide-sub">下回合自动 → <b>${nextTide.label}</b>（可出潮/汐卡推拉）</div>
+          </div>
+          <div class="tide-slots">${slotsHtml}</div>
+          <div class="tide-effects">${effectHtml}</div>
+        </div>
+
+        <!-- BATTLEFIELD + LOG -->
+        <div class="arena-row">
+          <div class="battlefield tide-${tideInfo.state}">
+            <div class="combatant player">
+              <div class="intent-pill defend">⚓ 潮汐船长</div>
+              <div class="avatar-box">${PLAYER_SVG}</div>
+              <div class="combatant-name">深潜舵手</div>
+              <div class="hp-bar-wrap">
+                <div class="hp-bar-fill player-hp" style="width:${playerPct}%"></div>
+                <div class="hp-bar-text">${G.hp} / ${G.maxHp}</div>
+              </div>
+              <div class="status-row">${pStatus.join('')}</div>
+            </div>
+
+            ${tideInfo.state === 'low' ? `
+              <div class="treasure-spot">
+                ${TREASURE_SVG}
+                <div>退潮宝藏已露出<br>此刻获胜 +8 金币</div>
+              </div>
+            ` : ''}
+
+            <div class="enemies-wrap">${enemiesHtml}</div>
+          </div>
+
+          <aside class="combat-log">
+            <div class="log-head"><span>📜 战斗日志</span><span>${c.node.name}</span></div>
+            <div class="log-body">${logHtml}</div>
+          </aside>
+        </div>
+
+        <!-- HAND & PILES -->
+        <div class="hand-dock">
+          <div class="pile-col">
+            <div class="energy-orb">${c.energy}/${c.maxEnergy}<span>能量</span></div>
+            <button class="pile-btn" data-action="view-draw">📚 抽牌堆 (${c.drawPile.length})</button>
+          </div>
+          <div class="hand-row">${handHtml || '<div style="color:#64748b;font-size:14px;">手牌已打空</div>'}</div>
+          <div class="pile-col">
+            <button class="btn btn-gold end-turn-btn" data-action="end-turn">结束回合 ⏭</button>
+            <button class="pile-btn" data-action="view-discard">🗑️ 弃牌堆 (${c.discardPile.length})</button>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderReward() {
+    const r = G.reward;
+    const goldParts = [`基础 +${r.baseGold}`];
+    if (r.lowTideBonus) goldParts.push(`退潮宝藏 +${r.lowTideBonus}`);
+    if (r.relicBonus) goldParts.push(`沉船金币 +${r.relicBonus}`);
+
+    const relicHtml = r.droppedRelic ? `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:12px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.5);">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="relic-icon">${RELIC_DEFS[r.droppedRelic].svg}</div>
+          <div>
+            <div style="font-weight:800;color:var(--gold);">发现遗物：${RELIC_DEFS[r.droppedRelic].name}</div>
+            <div style="font-size:12.5px;color:var(--text-dim);">${RELIC_DEFS[r.droppedRelic].desc}</div>
+          </div>
+        </div>
+        ${r.relicClaimed
+          ? `<span style="color:var(--emerald);font-weight:800;">✓ 已拾取</span>`
+          : `<button class="btn btn-gold" data-action="claim-relic">拾取遗物</button>`}
+      </div>
+    ` : '';
+
+    const cardsHtml = r.cardPicked
+      ? `<div style="text-align:center;color:var(--emerald);font-weight:700;padding:18px;">✓ 已选择新卡牌加入牌组</div>`
+      : `<div class="shop-cards">${r.cards.map((card, i) => renderCardHTML(card, { dataAttr: `data-pick-reward-card="${i}"` })).join('')}</div>`;
+
+    return `
+      <section class="center-panel-wrap">
+        <div class="panel-box">
+          <h2>🏆 战斗胜利！战利品结算</h2>
+          <div class="panel-desc">
+            获得金币：<b style="color:var(--gold);font-size:18px;">+${r.totalGold}</b>
+            <span style="margin-left:8px;font-size:12.5px;">（${goldParts.join(' · ')}）</span>
+          </div>
+          ${relicHtml}
+          <div>
+            <div class="shop-section-title">选择 1 张新卡牌加入牌组（点击卡牌选取，或跳过）</div>
+            ${cardsHtml}
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:10px;">
+            <button class="btn btn-primary" data-action="finish-node">返回航线图 ➔</button>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderRest() {
+    const healAmt = Math.floor(G.maxHp * 0.3);
+    const upgradable = G.deck.filter(c => !c.upgraded);
+    return `
+      <section class="center-panel-wrap">
+        <div class="panel-box">
+          <h2>🔥 灯塔锚地 · 休息点</h2>
+          <div class="panel-desc">海风暂歇，灯塔的光柱照亮甲板。决战潮汐巨蟹之前，选择一项整备行动：</div>
+          <div class="choice-grid">
+            <div class="choice-card" data-action="rest-heal">
+              <h3>❤️ 泊船休整</h3>
+              <p>回复 30% 最大生命值（<b>+${healAmt} 生命</b>，当前 ${G.hp}/${G.maxHp}）。</p>
+            </div>
+            <div class="choice-card" data-action="rest-upgrade">
+              <h3>⚒️ 锻造强化</h3>
+              <p>选择牌组中 1 张未升级的卡牌进行升级（+），提升伤害、格挡或特效。（可升级 ${upgradable.length} 张）</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderShop() {
+    const s = G.shop;
+    const discountNote = hasRelic('pearl_pass') ? '（已享【珍珠商契】八折优惠！）' : '';
+    const removeCost = shopPrice(s.removeBasePrice);
+
+    const cardsHtml = s.cards.map((item, idx) => {
+      const price = shopPrice(item.basePrice);
+      return `
+        <div class="shop-item">
+          ${renderCardHTML(item.card, { disabled: item.sold || G.gold < price, dataAttr: item.sold ? '' : `data-buy-card="${idx}"` })}
+          <div class="price-tag">${item.sold ? '已售罄' : `💰 ${price}`}</div>
+        </div>
+      `;
+    }).join('');
+
+    const relicsHtml = s.relics.map((item, idx) => {
+      const def = RELIC_DEFS[item.id];
+      const price = shopPrice(item.basePrice);
+      return `
+        <div class="shop-relic-card">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="relic-icon">${def.svg}</div>
+            <div>
+              <div style="font-size:13.5px;font-weight:800;color:#fff;">${def.name}</div>
+              <div style="font-size:11.5px;color:var(--text-dim);">${def.desc}</div>
+            </div>
+          </div>
+          <button class="btn btn-gold" ${item.sold || G.gold < price ? 'disabled' : ''} data-buy-relic="${idx}">
+            ${item.sold ? '已售' : `💰 ${price}`}
+          </button>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <section class="center-panel-wrap">
+        <div class="panel-box" style="max-width:900px;">
+          <h2>🛒 珊瑚黑市 · 商店 <span style="font-size:13px;color:var(--gold);">${discountNote}</span></h2>
+          <div>
+            <div class="shop-section-title">卡牌货架（点击卡牌购买）</div>
+            <div class="shop-cards">${cardsHtml}</div>
+          </div>
+          <div>
+            <div class="shop-section-title">深海遗物</div>
+            <div class="shop-relics">${relicsHtml || '<div style="color:var(--text-dim);font-size:13px;">已集齐全部遗物</div>'}</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding-top:6px;border-top:1px solid var(--border);">
+            <button class="btn btn-danger" ${s.removed || G.gold < removeCost || G.deck.length <= 5 ? 'disabled' : ''} data-action="shop-remove">
+              🗑️ 移除 1 张卡牌 (${s.removed ? '已使用' : `💰 ${removeCost}`})
+            </button>
+            <button class="btn btn-primary" data-action="finish-node">离开商店 ➔</button>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderEvent() {
+    const node = MAP_NODES.find(n => n.id === G.currentNodeId);
+    const ev = EVENTS[node.eventId];
+    return `
+      <section class="center-panel-wrap">
+        <div class="panel-box">
+          <h2>❓ ${ev.title}</h2>
+          <div class="panel-desc">${ev.desc}</div>
+          <div class="choice-grid">
+            ${ev.choices.map((ch, idx) => `
+              <div class="choice-card" data-event-choice="${idx}">
+                <h3>${ch.title}</h3>
+                <p>${ch.desc}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderEndScreen(isWin) {
+    return `
+      <section class="center-panel-wrap">
+        <div class="panel-box" style="text-align:center;">
+          <h2 style="justify-content:center;font-size:30px;color:${isWin ? 'var(--gold)' : 'var(--crimson)'};">
+            ${isWin ? '🏆 通关胜利！你征服了潮汐巨蟹！' : '💀 航程终结 · 船只沉没'}
+          </h2>
+          <div class="panel-desc">
+            ${isWin ? '巨蟹退回深渊，第一幕航程圆满达成。你已掌握涨退潮汐的节奏！' : '深海暗流吞没了甲板，调整潮汐牌组策略再次挑战吧。'}
+          </div>
+          <div class="stats-grid">
+            <div class="stat-box"><div class="k">本局用时</div><div class="v">${formatTime(G.elapsedSec)}</div></div>
+            <div class="stat-box"><div class="k">击杀敌人数</div><div class="v">${G.kills}</div></div>
+            <div class="stat-box"><div class="k">剩余血量</div><div class="v">${G.hp} / ${G.maxHp}</div></div>
+            <div class="stat-box"><div class="k">牌组 / 遗物</div><div class="v">${G.deck.length} / ${G.relics.length}</div></div>
+          </div>
+          <div style="display:flex;justify-content:center;gap:14px;margin-top:6px;">
+            <button class="btn btn-primary" data-action="start-run">⚓ 再来一局</button>
+            <button class="btn btn-ghost" data-action="to-menu">返回主菜单</button>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderModal() {
+    if (!G || !G.modal) return '';
+    const m = G.modal;
+    const cardsHtml = m.cards.map((card, idx) =>
+      renderCardHTML(card, { dataAttr: m.kind === 'picker' ? `data-modal-pick="${idx}"` : '' })
+    ).join('');
+    return `
+      <div class="modal-backdrop" data-action="close-modal-bg">
+        <div class="modal-box">
+          <div class="modal-head">
+            <h3>${m.title}（${m.cards.length} 张）</h3>
+            <button class="btn btn-ghost" data-action="close-modal">关闭 ✕</button>
+          </div>
+          <div class="modal-grid">${cardsHtml || '<div style="color:var(--text-dim);padding:24px;">暂无卡牌</div>'}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function render() {
+    const app = document.getElementById('app');
+    let body = '';
+    if (!G || G.screen === 'menu') {
+      body = renderMenu();
+    } else if (G.screen === 'map') {
+      body = renderMap();
+    } else if (G.screen === 'combat') {
+      body = renderCombat();
+    } else if (G.screen === 'reward') {
+      body = renderReward();
+    } else if (G.screen === 'rest') {
+      body = renderRest();
+    } else if (G.screen === 'shop') {
+      body = renderShop();
+    } else if (G.screen === 'event') {
+      body = renderEvent();
+    } else if (G.screen === 'victory') {
+      body = renderEndScreen(true);
+    } else if (G.screen === 'defeat') {
+      body = renderEndScreen(false);
+    }
+
+    app.innerHTML = `${renderHUD()}<main class="stage">${body}</main>${renderModal()}`;
+  }
+
+  // =========================================================================
+  // 6. EVENT DELEGATION & TOOLTIPS
+  // =========================================================================
+
+  document.addEventListener('click', e => {
+    const target = e.target.closest('[data-action],[data-enter-node],[data-play-card],[data-select-enemy],[data-pick-reward-card],[data-buy-card],[data-buy-relic],[data-event-choice],[data-modal-pick]');
+    if (!target) return;
+
+    const action = target.dataset.action;
+    if (action === 'start-run') { startNewRun(); return; }
+    if (action === 'restart') { startNewRun(); return; }
+    if (action === 'to-menu') { G.screen = 'menu'; G.modal = null; render(); return; }
+    if (action === 'view-deck') { openPileModal('当前牌组', G.deck); return; }
+    if (action === 'view-draw') { openPileModal('抽牌堆（无序预览）', G.combat.drawPile); return; }
+    if (action === 'view-discard') { openPileModal('弃牌堆', G.combat.discardPile); return; }
+    if (action === 'end-turn') { endPlayerTurn(); return; }
+    if (action === 'finish-node') { finishCurrentNode(); return; }
+    if (action === 'close-modal') { closeModal(); return; }
+    if (action === 'close-modal-bg') {
+      if (e.target === target) closeModal();
+      return;
+    }
+
+    if (action === 'claim-relic' && G.reward && !G.reward.relicClaimed && G.reward.droppedRelic) {
+      const r = grantRelic(G.reward.droppedRelic);
+      G.reward.relicClaimed = true;
+      showToast(`获得遗物【${r.name}】`);
+      render();
+      return;
+    }
+
+    if (action === 'rest-heal') {
+      const amt = Math.floor(G.maxHp * 0.3);
+      G.hp = Math.min(G.maxHp, G.hp + amt);
+      showToast(`休整完成，回复 ${amt} 点生命`);
+      finishCurrentNode();
+      return;
+    }
+    if (action === 'rest-upgrade') {
+      const list = G.deck.filter(c => !c.upgraded);
+      if (!list.length) { showToast('所有卡牌均已升级！'); return; }
+      openCardPicker('选择 1 张卡牌进行升级（+）', list, card => {
+        card.upgraded = true;
+        showToast(`已升级【${CARD_DEFS[card.id].name}+】`);
+        finishCurrentNode();
+      });
+      return;
+    }
+
+    if (action === 'shop-remove' && G.shop && !G.shop.removed) {
+      const cost = shopPrice(G.shop.removeBasePrice);
+      if (G.gold < cost) return;
+      openCardPicker('选择 1 张卡牌永久移除', G.deck, card => {
+        G.gold -= cost;
+        G.deck = G.deck.filter(c => c.uid !== card.uid);
+        G.shop.removed = true;
+        G.modal = null;
+        showToast(`已移除【${CARD_DEFS[card.id].name}】`);
+        render();
+      });
+      return;
+    }
+
+    if (target.dataset.enterNode) {
+      enterNode(target.dataset.enterNode);
+      return;
+    }
+    if (target.dataset.selectEnemy !== undefined) {
+      const idx = Number(target.dataset.selectEnemy);
+      if (G.combat && G.combat.enemies[idx] && G.combat.enemies[idx].hp > 0) {
+        G.combat.targetIdx = idx;
+        render();
+      }
+      return;
+    }
+    if (target.dataset.playCard !== undefined) {
+      playCard(Number(target.dataset.playCard));
+      return;
+    }
+    if (target.dataset.pickRewardCard !== undefined && G.reward && !G.reward.cardPicked) {
+      const card = G.reward.cards[Number(target.dataset.pickRewardCard)];
+      G.deck.push(card);
+      G.reward.cardPicked = true;
+      showToast(`已将【${CARD_DEFS[card.id].name}】加入牌组`);
+      render();
+      return;
+    }
+    if (target.dataset.buyCard !== undefined && G.shop) {
+      const item = G.shop.cards[Number(target.dataset.buyCard)];
+      const price = shopPrice(item.basePrice);
+      if (!item.sold && G.gold >= price) {
+        G.gold -= price;
+        item.sold = true;
+        G.deck.push(item.card);
+        showToast(`购买了【${CARD_DEFS[item.card.id].name}】`);
+        render();
+      }
+      return;
+    }
+    if (target.dataset.buyRelic !== undefined && G.shop) {
+      const item = G.shop.relics[Number(target.dataset.buyRelic)];
+      const price = shopPrice(item.basePrice);
+      if (!item.sold && G.gold >= price) {
+        G.gold -= price;
+        item.sold = true;
+        const r = grantRelic(item.id);
+        showToast(`购买了遗物【${r.name}】`);
+        render();
+      }
+      return;
+    }
+    if (target.dataset.eventChoice !== undefined) {
+      const node = MAP_NODES.find(n => n.id === G.currentNodeId);
+      const ev = EVENTS[node.eventId];
+      ev.choices[Number(target.dataset.eventChoice)].run();
+      return;
+    }
+    if (target.dataset.modalPick !== undefined && G.modal && G.modal.kind === 'picker') {
+      const card = G.modal.cards[Number(target.dataset.modalPick)];
+      const cb = G.modal.onPick;
+      G.modal = null;
+      cb(card);
+      return;
+    }
+  });
+
+  // Relic tooltip
+  const tipEl = document.getElementById('tooltip');
+  document.addEventListener('mousemove', e => {
+    const icon = e.target.closest('[data-tip-title]');
+    if (icon) {
+      tipEl.innerHTML = `<b>${icon.dataset.tipTitle}</b>${icon.dataset.tipBody}`;
+      tipEl.style.display = 'block';
+      tipEl.style.left = Math.min(window.innerWidth - 255, e.clientX + 12) + 'px';
+      tipEl.style.top = (e.clientY + 18) + 'px';
+    } else {
+      tipEl.style.display = 'none';
+    }
+  });
+
+  // Initialize Menu
+  G = { screen: 'menu' };
+  render();
+})();
+</script>
+</body>
+</html>
