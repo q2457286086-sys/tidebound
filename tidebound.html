@@ -588,6 +588,23 @@ html, body {
   .menu-guide { grid-template-columns: 1fr; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+.sfx-toggle {
+  white-space: nowrap;
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #bae6fd;
+}
+.sfx-toggle.muted {
+  border-color: rgba(148, 163, 184, 0.35);
+  color: #94a3b8;
+  opacity: 0.82;
+}
+.menu-sfx-anchor {
+  position: fixed;
+  top: 14px;
+  right: 18px;
+  z-index: 30;
+}
 </style>
 </head>
 <body>
@@ -599,6 +616,273 @@ html, body {
 <script>
 (() => {
   'use strict';
+
+  // =========================================================================
+  // 0. WEB AUDIO SYNTHESIZED SFX (NO EXTERNAL AUDIO FILES)
+  // =========================================================================
+
+  const SFX = (() => {
+    let enabled = true;
+    let ctx = null;
+    let noiseBuffer = null;
+
+    function getCtx() {
+      if (!enabled) return null;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!ctx) ctx = new AudioCtx();
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function getNoiseBuffer(ac) {
+      if (noiseBuffer && noiseBuffer.sampleRate === ac.sampleRate) return noiseBuffer;
+      const len = Math.floor(ac.sampleRate * 0.5);
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      noiseBuffer = buf;
+      return buf;
+    }
+
+    function playCard(element = 'neutral', type = 'attack') {
+      const ac = getCtx();
+      if (!ac) return;
+      try {
+        const now = ac.currentTime;
+        const master = ac.createGain();
+        master.gain.setValueAtTime(0.24, now);
+        master.connect(ac.destination);
+
+        // Crisp card flick noise burst
+        const noise = ac.createBufferSource();
+        noise.buffer = getNoiseBuffer(ac);
+        const hp = ac.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(1400, now);
+        const ng = ac.createGain();
+        ng.gain.setValueAtTime(0.001, now);
+        ng.gain.linearRampToValueAtTime(0.32, now + 0.008);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        noise.connect(hp);
+        hp.connect(ng);
+        ng.connect(master);
+        noise.start(now);
+        noise.stop(now + 0.06);
+
+        // Tonal pluck tuned slightly by element/type
+        const baseFreq = element === 'water' ? 390 : element === 'fire' ? 320 : 350;
+        const topFreq = type === 'power' ? baseFreq * 1.85 : type === 'skill' ? baseFreq * 1.5 : baseFreq * 1.65;
+        const osc = ac.createOscillator();
+        osc.type = element === 'fire' ? 'sawtooth' : 'triangle';
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(topFreq, now + 0.075);
+
+        const lp = ac.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(2200, now);
+
+        const og = ac.createGain();
+        og.gain.setValueAtTime(0.001, now);
+        og.gain.linearRampToValueAtTime(0.42, now + 0.01);
+        og.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+        osc.connect(lp);
+        lp.connect(og);
+        og.connect(master);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      } catch (_) {}
+    }
+
+    function hurt() {
+      const ac = getCtx();
+      if (!ac) return;
+      try {
+        const now = ac.currentTime;
+        const master = ac.createGain();
+        master.gain.setValueAtTime(0.28, now);
+        master.connect(ac.destination);
+
+        // Low impact pitch drop
+        const osc = ac.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(185, now);
+        osc.frequency.exponentialRampToValueAtTime(54, now + 0.19);
+
+        const lp = ac.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(750, now);
+        lp.frequency.exponentialRampToValueAtTime(180, now + 0.19);
+
+        const og = ac.createGain();
+        og.gain.setValueAtTime(0.001, now);
+        og.gain.linearRampToValueAtTime(0.65, now + 0.012);
+        og.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+
+        osc.connect(lp);
+        lp.connect(og);
+        og.connect(master);
+        osc.start(now);
+        osc.stop(now + 0.22);
+
+        // Thud noise layer
+        const noise = ac.createBufferSource();
+        noise.buffer = getNoiseBuffer(ac);
+        const nlp = ac.createBiquadFilter();
+        nlp.type = 'lowpass';
+        nlp.frequency.setValueAtTime(520, now);
+        const ng = ac.createGain();
+        ng.gain.setValueAtTime(0.45, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        noise.connect(nlp);
+        nlp.connect(ng);
+        ng.connect(master);
+        noise.start(now);
+        noise.stop(now + 0.12);
+      } catch (_) {}
+    }
+
+    function victory(isBoss = false) {
+      const ac = getCtx();
+      if (!ac) return;
+      try {
+        const now = ac.currentTime;
+        const master = ac.createGain();
+        master.gain.setValueAtTime(0.24, now);
+        master.connect(ac.destination);
+
+        const notes = isBoss
+          ? [523.25, 659.25, 783.99, 1046.5, 1318.51]
+          : [523.25, 659.25, 783.99, 1046.5];
+
+        notes.forEach((freq, idx) => {
+          const t0 = now + idx * 0.095;
+          const dur = idx === notes.length - 1 ? 0.42 : 0.22;
+
+          const osc = ac.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t0);
+
+          const harmonic = ac.createOscillator();
+          harmonic.type = 'sine';
+          harmonic.frequency.setValueAtTime(freq * 2, t0);
+
+          const g = ac.createGain();
+          g.gain.setValueAtTime(0.001, t0);
+          g.gain.linearRampToValueAtTime(0.36, t0 + 0.018);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+
+          const hg = ac.createGain();
+          hg.gain.setValueAtTime(0.001, t0);
+          hg.gain.linearRampToValueAtTime(0.12, t0 + 0.018);
+          hg.gain.exponentialRampToValueAtTime(0.001, t0 + dur * 0.85);
+
+          osc.connect(g);
+          harmonic.connect(hg);
+          g.connect(master);
+          hg.connect(master);
+
+          osc.start(t0);
+          harmonic.start(t0);
+          osc.stop(t0 + dur + 0.02);
+          harmonic.stop(t0 + dur + 0.02);
+        });
+      } catch (_) {}
+    }
+
+    function tideShift(delta = 1, state = 'mid') {
+      const ac = getCtx();
+      if (!ac) return;
+      try {
+        const now = ac.currentTime;
+        const rising = delta > 0;
+        const master = ac.createGain();
+        master.gain.setValueAtTime(0.22, now);
+        master.connect(ac.destination);
+
+        // Filtered ocean swell noise
+        const noise = ac.createBufferSource();
+        noise.buffer = getNoiseBuffer(ac);
+        const bp = ac.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.Q.setValueAtTime(2.6, now);
+        bp.frequency.setValueAtTime(rising ? 260 : 920, now);
+        bp.frequency.exponentialRampToValueAtTime(rising ? 960 : 240, now + 0.30);
+
+        const ng = ac.createGain();
+        ng.gain.setValueAtTime(0.001, now);
+        ng.gain.linearRampToValueAtTime(0.48, now + 0.08);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.33);
+
+        noise.connect(bp);
+        bp.connect(ng);
+        ng.connect(master);
+        noise.start(now);
+        noise.stop(now + 0.34);
+
+        // Soft tonal glide indicating tide direction
+        const osc = ac.createOscillator();
+        osc.type = 'sine';
+        const startF = rising ? (state === 'high' ? 290 : 230) : (state === 'low' ? 320 : 360);
+        const endF = rising ? startF * 1.48 : startF * 0.64;
+        osc.frequency.setValueAtTime(startF, now);
+        osc.frequency.exponentialRampToValueAtTime(endF, now + 0.28);
+
+        const og = ac.createGain();
+        og.gain.setValueAtTime(0.001, now);
+        og.gain.linearRampToValueAtTime(0.24, now + 0.05);
+        og.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+
+        osc.connect(og);
+        og.connect(master);
+        osc.start(now);
+        osc.stop(now + 0.31);
+      } catch (_) {}
+    }
+
+    function toggle() {
+      enabled = !enabled;
+      if (enabled) {
+        const ac = getCtx();
+        if (ac) {
+          try {
+            const now = ac.currentTime;
+            const osc = ac.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(700, now + 0.06);
+            const g = ac.createGain();
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.12, now + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+            osc.connect(g);
+            g.connect(ac.destination);
+            osc.start(now);
+            osc.stop(now + 0.09);
+          } catch (_) {}
+        }
+      }
+      return enabled;
+    }
+
+    return {
+      isEnabled: () => enabled,
+      toggle,
+      playCard,
+      hurt,
+      victory,
+      tideShift
+    };
+  })();
 
   // =========================================================================
   // 1. STATIC DATA: TIDE, CARDS (24), RELICS (8), ENEMIES (6 + 1 BOSS), MAP (12)
@@ -1024,6 +1308,7 @@ html, body {
           run: () => {
             G.gold += 45;
             G.hp = Math.max(1, G.hp - 8);
+            SFX.hurt();
             showToast('获得 45 金币，失去 8 点生命');
             finishCurrentNode();
           }
@@ -1051,6 +1336,7 @@ html, body {
           desc: '失去 10 点生命，获得 1 件随机未拥有的遗物。',
           run: () => {
             G.hp = Math.max(1, G.hp - 10);
+            SFX.hurt();
             const r = grantRandomRelic();
             showToast(r ? `失去 10 生命，获得遗物【${r.name}】` : '失去 10 生命，改为获得 40 金币');
             if (!r) G.gold += 40;
@@ -1079,6 +1365,7 @@ html, body {
           desc: '失去 6 点生命，随机获得 1 张稀有卡牌。',
           run: () => {
             G.hp = Math.max(1, G.hp - 6);
+            SFX.hurt();
             const rarePool = REWARD_POOL.filter(id => CARD_DEFS[id].rarity === 'rare');
             const pick = rarePool[Math.floor(Math.random() * rarePool.length)];
             G.deck.push(makeCard(pick));
@@ -1345,6 +1632,7 @@ html, body {
       }
     }
     const info = getTideInfo(c.tide);
+    SFX.tideShift(delta, info.state);
     addLog(`${reason} → 潮汐变为【${info.label}】(${c.tide + 1}/5)`, 'tide');
   }
 
@@ -1552,6 +1840,7 @@ html, body {
     // Spend energy & remove from hand
     c.energy -= def.cost;
     c.hand.splice(handIdx, 1);
+    SFX.playCard(def.element, def.type);
 
     // Compute values BEFORE tide shift (so player gets exact number shown on card)
     const dmgVal = calcCardDamage(card, target);
@@ -1731,6 +2020,7 @@ html, body {
       if (move.dmg) {
         const hits = move.hits || 1;
         const perHit = calcEnemyAttackDmg(enemy, move.dmg);
+        let hpLost = 0;
         for (let h = 0; h < hits; h++) {
           let rem = perHit;
           if (c.block > 0) {
@@ -1740,8 +2030,10 @@ html, body {
           }
           if (rem > 0) {
             G.hp = Math.max(0, G.hp - rem);
+            hpLost += rem;
           }
         }
+        if (hpLost > 0) SFX.hurt();
         addLog(`【${enemy.name}】使用${move.label}，造成 ${perHit}${hits > 1 ? `×${hits}` : ''} 点伤害`, 'dmg');
       }
       if (move.weak) {
@@ -1777,6 +2069,7 @@ html, body {
   function handleCombatWin() {
     const c = G.combat;
     const node = c.node;
+    SFX.victory(node.type === 'boss');
 
     // Relic: 海星护符 (战斗胜利后回复 5 点生命)
     if (hasRelic('starfish_charm') && G.hp < G.maxHp) {
@@ -1928,6 +2221,11 @@ html, body {
     `;
   }
 
+  function renderSfxToggleBtn(extraCls = '') {
+    const on = SFX.isEnabled();
+    return `<button class="btn btn-ghost sfx-toggle${on ? '' : ' muted'}${extraCls ? ' ' + extraCls : ''}" data-action="toggle-sfx" aria-pressed="${on ? 'false' : 'true'}" title="${on ? '点击静音' : '点击开启音效'}">${on ? '🔊 音效' : '🔇 静音'}</button>`;
+  }
+
   function renderHUD() {
     if (!G || G.screen === 'menu') return '';
     const relicsHtml = G.relics.map(id => {
@@ -1948,6 +2246,7 @@ html, body {
         <div class="hud-right">
           <button class="btn btn-ghost" data-action="view-deck">🃏 牌组 (${G.deck.length})</button>
           <button class="btn btn-ghost" data-action="restart">↻ 重开</button>
+          ${renderSfxToggleBtn()}
         </div>
       </header>
     `;
@@ -1956,6 +2255,7 @@ html, body {
   function renderMenu() {
     return `
       <section class="menu-screen">
+        ${renderSfxToggleBtn('menu-sfx-anchor')}
         <div class="menu-logo">
           <svg width="86" height="86" viewBox="0 0 86 86">
             <circle cx="43" cy="43" r="39" fill="#082444" stroke="#38bdf8" stroke-width="3"/>
@@ -2425,6 +2725,12 @@ html, body {
     if (!target) return;
 
     const action = target.dataset.action;
+    if (action === 'toggle-sfx') {
+      const on = SFX.toggle();
+      showToast(on ? '音效已开启' : '音效已静音');
+      render();
+      return;
+    }
     if (action === 'start-run') { startNewRun(); return; }
     if (action === 'restart') { startNewRun(); return; }
     if (action === 'to-menu') { G.screen = 'menu'; G.modal = null; render(); return; }
