@@ -1077,8 +1077,8 @@ html, body {
     },
     magma_burst: {
       id: 'magma_burst', name: '熔岩喷发', type: 'attack', element: 'fire', tideTag: 'tide-',
-      cost: 2, rarity: 'uncommon', base: { dmg: 13, weakLow: 2 }, up: { dmg: 18, weakLow: 3 },
-      art: '🌋🔥', desc: c => `造成 {D} 点伤害；退潮时施加 ${c.weakLow} 层虚弱。`
+      cost: 2, rarity: 'uncommon', base: { dmg: 13, weak: 1, weakLow: 2 }, up: { dmg: 18, weak: 1, weakLow: 2 },
+      art: '🌋🔥', desc: c => `造成 {D} 点伤害，施加 ${c.weak} 层虚弱；退潮时额外施加 ${c.weakLow} 层虚弱。`
     },
     reef_strike: {
       id: 'reef_strike', name: '礁火突袭', type: 'attack', element: 'fire', tideTag: 'tide-',
@@ -1114,7 +1114,7 @@ html, body {
     },
     tidal_wall: {
       id: 'tidal_wall', name: '浪壁守护', type: 'skill', element: 'water', tideTag: 'tide+',
-      cost: 2, rarity: 'common', base: { block: 11 }, up: { block: 15 },
+      cost: 2, rarity: 'common', base: { block: 14 }, up: { block: 19 },
       art: '🌊🏰', desc: c => `获得 {B} 点格挡。`
     },
     tidal_mend: {
@@ -1134,17 +1134,17 @@ html, body {
     },
     lowtide_hunt: {
       id: 'lowtide_hunt', name: '退潮寻宝', type: 'skill', element: 'fire', tideTag: 'tide-',
-      cost: 1, rarity: 'uncommon', base: { draw: 2, energyLow: 1 }, up: { draw: 3, energyLow: 1 },
-      art: '🧭💰', desc: c => `抽 ${c.draw} 张牌；退潮时获得 ${c.energyLow} 点能量。`
+      cost: 1, rarity: 'uncommon', base: { draw: 2, energy: 1, drawLow: 1 }, up: { draw: 2, energy: 1, drawLow: 2 },
+      art: '🧭💰', desc: c => `抽 ${c.draw} 张牌，获得 ${c.energy} 点能量；退潮时额外抽 ${c.drawLow} 张牌。`
     },
     blazing_rally: {
       id: 'blazing_rally', name: '炽热鼓舞', type: 'skill', element: 'fire', tideTag: 'tide-',
-      cost: 0, rarity: 'uncommon', base: { energy: 1, block: 3 }, up: { energy: 1, block: 6 },
-      art: '🔥⚡', desc: c => `获得 ${c.energy} 点能量，获得 {B} 点格挡。`
+      cost: 0, rarity: 'uncommon', base: { energy: 1 }, up: { energy: 1, block: 4 },
+      art: '🔥⚡', desc: c => c.block ? `获得 ${c.energy} 点能量，获得 {B} 点格挡。` : `获得 ${c.energy} 点能量。`
     },
     deep_meditate: {
       id: 'deep_meditate', name: '深海冥想', type: 'skill', element: 'neutral', tideTag: 'calm',
-      cost: 1, rarity: 'common', base: { draw: 2, block: 3 }, up: { draw: 3, block: 5 },
+      cost: 1, rarity: 'common', base: { draw: 2, block: 6 }, up: { draw: 3, block: 9 },
       art: '🔮⚓', desc: c => `抽 ${c.draw} 张牌，获得 {B} 点格挡。`
     },
     sea_anchor: {
@@ -1156,7 +1156,7 @@ html, body {
     // --- POWERS (4) ---
     tide_resonance: {
       id: 'tide_resonance', name: '潮汐共鸣', type: 'power', element: 'water', tideTag: 'tide+',
-      cost: 1, rarity: 'uncommon', base: { powerKey: 'tideRes', powerVal: 3 }, up: { powerKey: 'tideRes', powerVal: 5 },
+      cost: 1, rarity: 'uncommon', base: { powerKey: 'tideRes', powerVal: 2 }, up: { powerKey: 'tideRes', powerVal: 3 },
       art: '🌊✨', desc: c => `每当你打出潮卡时，获得 ${c.powerVal} 点格挡。`
     },
     ocean_wrath: {
@@ -1171,7 +1171,7 @@ html, body {
     },
     abyss_discipline: {
       id: 'abyss_discipline', name: '深潜铁律', type: 'power', element: 'neutral', tideTag: 'calm',
-      cost: 1, rarity: 'rare', base: { powerKey: 'turnBlock', powerVal: 4 }, up: { powerKey: 'turnBlock', powerVal: 6 },
+      cost: 1, rarity: 'rare', base: { powerKey: 'turnBlock', powerVal: 3 }, up: { powerKey: 'turnBlock', powerVal: 5 },
       art: '⚓💎', desc: c => `每回合开始时获得 ${c.powerVal} 点格挡。`
     },
 
@@ -1200,12 +1200,12 @@ html, body {
     // --- EXPANSION: FIRE (4) ---
     cinder_volley: {
       id: 'cinder_volley', name: '余烬连弹', type: 'attack', element: 'fire', tideTag: 'tide-',
-      cost: 1, rarity: 'common', base: { dmg: 3, hits: 3 }, up: { dmg: 4, hits: 3 },
+      cost: 1, rarity: 'common', base: { dmg: 4, hits: 3 }, up: { dmg: 5, hits: 3 },
       art: '🔥☄️', desc: c => `造成 {D} 点伤害 ${c.hits} 次。`
     },
     thermal_vent: {
       id: 'thermal_vent', name: '海底热泉', type: 'attack', element: 'fire', tideTag: 'tide-',
-      cost: 2, rarity: 'uncommon', base: { dmg: 9, aoe: true, vuln: 1 }, up: { dmg: 13, aoe: true, vuln: 2 },
+      cost: 2, rarity: 'uncommon', base: { dmg: 11, aoe: true, vuln: 1 }, up: { dmg: 15, aoe: true, vuln: 2 },
       art: '♨️🔥', desc: c => `对所有敌人造成 {D} 点伤害，施加 ${c.vuln} 层易伤。`
     },
     ash_barrier: {
@@ -1237,7 +1237,7 @@ html, body {
     },
     lunar_compass: {
       id: 'lunar_compass', name: '月相潮律', type: 'power', element: 'neutral', tideTag: 'calm',
-      cost: 1, rarity: 'rare', base: { powerKey: 'tidePulse', powerVal: 4 }, up: { powerKey: 'tidePulse', powerVal: 6 },
+      cost: 1, rarity: 'rare', base: { powerKey: 'tidePulse', powerVal: 3 }, up: { powerKey: 'tidePulse', powerVal: 4 },
       art: '🌙🌊', desc: c => `每回合首次出牌改变潮汐时，获得 ${c.powerVal} 格挡并对随机敌人造成 ${c.powerVal} 伤害。`
     },
 
@@ -1324,12 +1324,12 @@ html, body {
     },
     coral_heart: {
       id: 'coral_heart', name: '珊瑚之心', price: 120,
-      desc: '潮汐每次推进（+1 格）时回复 1 点生命。',
+      desc: '每回合首次潮汐推进（+1 格）时回复 1 点生命。',
       svg: `<svg viewBox="0 0 32 32"><path d="M16 26S6 19 6 12a6 6 0 0 1 10-4.4A6 6 0 0 1 26 12c0 7-10 14-10 14z" fill="#fb7185" stroke="#fecdd3" stroke-width="2"/></svg>`
     },
     pearl_pass: {
       id: 'pearl_pass', name: '珍珠商契', price: 95,
-      desc: '商店所有商品与删卡服务享八折优惠。',
+      desc: '获得时立刻获得 25 金币；商店所有商品与删卡服务享八折优惠。',
       svg: `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/><circle cx="12.5" cy="12.5" r="3" fill="#ffffff"/></svg>`
     },
     sunken_coin: {
@@ -1385,7 +1385,7 @@ html, body {
       svg: `<svg viewBox="0 0 120 120"><path d="M25 56c0-24 16-38 35-38s35 14 35 38z" fill="#38bdf8" fill-opacity="0.75" stroke="#bae6fd" stroke-width="3"/><circle cx="48" cy="42" r="5" fill="#082f49"/><circle cx="72" cy="42" r="5" fill="#082f49"/><path d="M36 58q-6 20 2 38M52 58q6 22-2 42M68 58q-6 22 2 42M84 58q6 20-2 38" stroke="#7dd3fc" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`
     },
     hermit: {
-      id: 'hermit', name: '铁壳寄居蟹', maxHp: 40,
+      id: 'hermit', name: '铁壳寄居蟹', maxHp: 46,
       moves: [
         { type: 'defend', block: 8, str: 2, label: '缩壳蓄力' },
         { type: 'attack', dmg: 10, label: '重钳突刺' },
@@ -1394,7 +1394,7 @@ html, body {
       svg: `<svg viewBox="0 0 120 120"><path d="M30 72c0-28 22-48 48-42 16 4 22 20 14 36-8 14-26 22-48 20z" fill="#92400e" stroke="#fbbf24" stroke-width="3"/><circle cx="38" cy="76" r="14" fill="#ea580c" stroke="#fed7aa" stroke-width="2.5"/><circle cx="32" cy="72" r="3" fill="#000"/><circle cx="44" cy="72" r="3" fill="#000"/><path d="M24 88l-10 8M38 90l-4 12M54 88l8 12" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/></svg>`
     },
     eel: {
-      id: 'eel', name: '深海电鳗', maxHp: 36,
+      id: 'eel', name: '深海电鳗', maxHp: 44,
       moves: [
         { type: 'attack', dmg: 5, hits: 2, label: '双连放电' },
         { type: 'debuff', dmg: 6, vuln: 2, label: '高压麻痹' },
@@ -1423,14 +1423,14 @@ html, body {
     lobster: {
       id: 'lobster', name: '深渊双螯龙虾', maxHp: 74, isElite: true,
       moves: [
-        { type: 'attack', dmg: 14, label: '裂甲巨螯' },
+        { type: 'attack', dmg: 12, label: '裂甲巨螯' },
         { type: 'defend', block: 12, str: 2, label: '深海铁甲' },
-        { type: 'attack', dmg: 8, hits: 2, weak: 1, label: '双螯连击' }
+        { type: 'attack', dmg: 7, hits: 2, weak: 1, label: '双螯连击' }
       ],
       svg: `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="68" rx="28" ry="30" fill="#be123c" stroke="#fda4af" stroke-width="3"/><path d="M32 54c-20-12-22-34-4-36 10 0 12 14 8 22z" fill="#e11d48" stroke="#fecdd3" stroke-width="2.5"/><path d="M88 54c20-12 22-34 4-36-10 0-12 14-8 22z" fill="#e11d48" stroke="#fecdd3" stroke-width="2.5"/><circle cx="50" cy="56" r="4" fill="#fef08a"/><circle cx="70" cy="56" r="4" fill="#fef08a"/></svg>`
     },
     tide_crab: {
-      id: 'tide_crab', name: '潮汐巨蟹', maxHp: 112, isBoss: true,
+      id: 'tide_crab', name: '潮汐巨蟹', maxHp: 130, isBoss: true,
       moves: [
         { type: 'attack', dmg: 13, weak: 1, label: '潮汐重钳' },
         { type: 'defend', block: 14, str: 2, label: '巨壳筑垒' },
@@ -1449,7 +1449,7 @@ html, body {
       svg: `<svg viewBox="0 0 120 120"><ellipse cx="62" cy="68" rx="34" ry="26" fill="#1e3a5f" stroke="#60a5fa" stroke-width="3"/><path d="M58 42C52 16 24 14 22 32" fill="none" stroke="#93c5fd" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="36" r="7" fill="#fef08a" stroke="#f59e0b" stroke-width="2"/><circle cx="48" cy="60" r="4" fill="#fde047"/><path d="M32 76h34l-6 8-6-7-6 7-6-7-6 7z" fill="#e2e8f0"/></svg>`
     },
     manta: {
-      id: 'manta', name: '风暴蝠鲼', maxHp: 38,
+      id: 'manta', name: '风暴蝠鲼', maxHp: 45,
       moves: [
         { type: 'attack', dmg: 6, hits: 2, label: '双翼疾掠' },
         { type: 'defend', block: 7, str: 2, tideShift: 1, label: '御浪滑翔(潮+1)' },
@@ -1477,48 +1477,48 @@ html, body {
     },
     // --- ACT 2 ENEMIES (4) + ACT 2 BOSS (1) ---
     trench_shark: {
-      id: 'trench_shark', name: '深渊锤头鲨', maxHp: 48,
+      id: 'trench_shark', name: '深渊锤头鲨', maxHp: 66,
       moves: [
-        { type: 'attack', dmg: 12, label: '裂浪扑咬' },
-        { type: 'debuff', dmg: 8, vuln: 2, label: '血腥狂嗅' },
-        { type: 'defend', block: 9, str: 2, label: '潜流蓄势' }
+        { type: 'attack', dmg: 15, label: '裂浪扑咬' },
+        { type: 'debuff', dmg: 10, vuln: 2, label: '血腥狂嗅' },
+        { type: 'defend', block: 11, str: 2, label: '潜流蓄势' }
       ],
       svg: `<svg viewBox="0 0 120 120"><path d="M18 42h84v16H78l-10 40-16 0-10-40H18z" fill="#334155" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="50" r="4" fill="#f43f5e"/><circle cx="94" cy="50" r="4" fill="#f43f5e"/><path d="M46 66h28l-5 8-5-6-4 6-4-6-5 6z" fill="#f8fafc"/></svg>`
     },
     coral_golem: {
-      id: 'coral_golem', name: '巨礁石像', maxHp: 54,
+      id: 'coral_golem', name: '巨礁石像', maxHp: 74,
       moves: [
-        { type: 'defend', block: 14, label: '礁岩壁垒' },
-        { type: 'attack', dmg: 13, tideShift: -1, label: '崩礁重压(汐-1)' },
-        { type: 'attack', dmg: 9, block: 8, label: '石拳震地' }
+        { type: 'defend', block: 17, label: '礁岩壁垒' },
+        { type: 'attack', dmg: 16, tideShift: -1, label: '崩礁重压(汐-1)' },
+        { type: 'attack', dmg: 11, block: 10, label: '石拳震地' }
       ],
       svg: `<svg viewBox="0 0 120 120"><polygon points="34,26 86,26 98,58 84,96 36,96 22,58" fill="#475569" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round"/><rect x="40" y="46" width="12" height="8" rx="2" fill="#22d3ee"/><rect x="68" y="46" width="12" height="8" rx="2" fill="#22d3ee"/><path d="M42 74h36" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/><path d="M60 12v14M44 18l6 8M76 18l-6 8" stroke="#fb923c" stroke-width="3.5" stroke-linecap="round"/></svg>`
     },
     biolum_squid: {
-      id: 'biolum_squid', name: '幽光巨鱿', maxHp: 46,
+      id: 'biolum_squid', name: '幽光巨鱿', maxHp: 64,
       moves: [
-        { type: 'attack', dmg: 6, hits: 2, label: '触腕连抽' },
-        { type: 'debuff', dmg: 7, weak: 2, tideShift: 1, label: '炫光墨涌(潮+1)' },
-        { type: 'defend', block: 10, str: 2, label: '深海拟态' }
+        { type: 'attack', dmg: 8, hits: 2, label: '触腕连抽' },
+        { type: 'debuff', dmg: 10, weak: 2, tideShift: 1, label: '炫光墨涌(潮+1)' },
+        { type: 'defend', block: 12, str: 2, label: '深海拟态' }
       ],
       svg: `<svg viewBox="0 0 120 120"><path d="M60 14L88 54c0 14-12 22-28 22S32 68 32 54z" fill="#0f766e" stroke="#2dd4bf" stroke-width="3"/><circle cx="48" cy="54" r="5" fill="#fef08a"/><circle cx="72" cy="54" r="5" fill="#fef08a"/><path d="M38 74q-8 16 0 32M52 76q4 18-4 32M68 76q-4 18 4 32M82 74q8 16 0 32" stroke="#5eead4" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`
     },
     leviathan_eel: {
-      id: 'leviathan_eel', name: '渊海龙王鳗', maxHp: 86, isElite: true,
+      id: 'leviathan_eel', name: '渊海龙王鳗', maxHp: 115, isElite: true,
       moves: [
-        { type: 'attack', dmg: 8, hits: 2, label: '雷龙双咬' },
-        { type: 'defend', block: 14, str: 2, tideShift: 1, label: '电弧缠身(潮+1)' },
-        { type: 'debuff', dmg: 12, vuln: 2, label: '深渊雷暴' }
+        { type: 'attack', dmg: 10, hits: 2, label: '雷龙双咬' },
+        { type: 'defend', block: 17, str: 2, tideShift: 1, label: '电弧缠身(潮+1)' },
+        { type: 'debuff', dmg: 15, vuln: 2, label: '深渊雷暴' }
       ],
       svg: `<svg viewBox="0 0 120 120"><path d="M18 92c14-36 30 6 44-28s30-46 40-26c8 16-10 44-32 54s-36 14-52 0z" fill="#1d4ed8" stroke="#facc15" stroke-width="3.5"/><path d="M74 28l12-10-4 14 14-6" stroke="#fde047" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="92" cy="40" r="5" fill="#fef08a"/><path d="M34 38l10 12-7 5 11 13" stroke="#38bdf8" stroke-width="3" fill="none"/></svg>`
     },
     abyss_kraken: {
-      id: 'abyss_kraken', name: '深渊克拉肯', maxHp: 138, isBoss: true,
+      id: 'abyss_kraken', name: '深渊克拉肯', maxHp: 190, isBoss: true,
       moves: [
-        { type: 'attack', dmg: 14, vuln: 1, label: '深渊巨触' },
-        { type: 'defend', block: 16, str: 2, tideShift: -2, label: '墨雾潜渊(汐-2)' },
-        { type: 'attack', dmg: 9, hits: 2, weak: 1, label: '双触绞杀' },
-        { type: 'debuff', dmg: 13, tideShift: 2, label: '渊潮狂啸(潮+2)' }
+        { type: 'attack', dmg: 17, vuln: 1, label: '深渊巨触' },
+        { type: 'defend', block: 19, str: 2, tideShift: -2, label: '墨雾潜渊(汐-2)' },
+        { type: 'attack', dmg: 11, hits: 2, weak: 1, label: '双触绞杀' },
+        { type: 'debuff', dmg: 16, tideShift: 2, label: '渊潮狂啸(潮+2)' }
       ],
       svg: `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="46" rx="32" ry="28" fill="#4c1d95" stroke="#c084fc" stroke-width="3.5"/><circle cx="48" cy="46" r="6" fill="#fde047"/><circle cx="72" cy="46" r="6" fill="#fde047"/><circle cx="48" cy="46" r="2.5" fill="#0f172a"/><circle cx="72" cy="46" r="2.5" fill="#0f172a"/><path d="M30 64c-14 14-14 34-2 42M44 70c-6 18-2 32 4 38M60 72v36M76 70c6 18 2 32-4 38M90 64c14 14 14 34 2 42" stroke="#a855f7" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M46 60q14 8 28 0" stroke="#e9d5ff" stroke-width="2.5" fill="none"/></svg>`
     }
@@ -1979,6 +1979,9 @@ html, body {
       G.maxHp += 8;
       G.hp += 8;
     }
+    if (id === 'pearl_pass') {
+      G.gold += 25;
+    }
     return RELIC_DEFS[id];
   }
 
@@ -2144,10 +2147,11 @@ html, body {
     const dir = delta > 0 ? 1 : -1;
     for (let i = 0; i < steps; i++) {
       c.tide = (c.tide + dir + 5) % 5;
-      // Relic: 珊瑚之心 — 潮汐推进 (+1) 时回 1 血
-      if (dir > 0 && hasRelic('coral_heart') && G.hp < G.maxHp) {
+      // Relic: 珊瑚之心 — 每回合首次潮汐推进 (+1) 时回 1 血
+      if (dir > 0 && hasRelic('coral_heart') && !c.coralHeartUsedThisTurn && G.hp < G.maxHp) {
         G.hp = Math.min(G.maxHp, G.hp + 1);
-        addLog('【珊瑚之心】潮汐推进，回复 1 点生命', 'good');
+        c.coralHeartUsedThisTurn = true;
+        addLog('【珊瑚之心】本回合首次潮汐推进，回复 1 点生命', 'good');
       }
     }
     const info = getTideInfo(c.tide);
@@ -2189,6 +2193,7 @@ html, body {
       vuln: 0,
       powers: { tideRes: 0, highArmor: 0, ebbBurn: 0, turnBlock: 0, highDraw: 0, lowEnergy: 0, tidePulse: 0, highStr: 0, lowBlock: 0, turnDmg: 0 },
       tidePulseUsedThisTurn: false,
+      coralHeartUsedThisTurn: false,
       cardsPlayedCount: 0,
       drawPile: shuffle(G.deck.map(c => ({ ...c }))),
       hand: [],
@@ -2214,6 +2219,7 @@ html, body {
     c.block = 0;
     c.energy = c.maxEnergy;
     c.tidePulseUsedThisTurn = false;
+    c.coralHeartUsedThisTurn = false;
 
     // Auto-advance tide +1 every turn from turn 2 onward
     if (c.turn > 1) {
@@ -2658,11 +2664,14 @@ html, body {
     const totalGold = baseGold + lowTideBonus + relicBonus;
     G.gold += totalGold;
 
-    // Drop a relic on boss, elite, first battle, or 45% chance on regular battles
+    // Drop a relic on boss, elite, or 25% chance on regular battles
     let droppedRelic = null;
-    const shouldDropRelic = isAct1Boss || node.type === 'elite' || G.visited.length === 1 || Math.random() < 0.45;
+    const shouldDropRelic = isAct1Boss || node.type === 'elite' || Math.random() < 0.25;
     if (shouldDropRelic) {
-      const avail = Object.keys(RELIC_DEFS).filter(id => !G.relics.includes(id));
+      const shopVisited = G.act === 1
+        ? (G.visited.includes('n7') || G.visited.includes('n6'))
+        : (G.visited.includes('a2_n7') || G.visited.includes('a2_n6'));
+      const avail = Object.keys(RELIC_DEFS).filter(id => !G.relics.includes(id) && !(id === 'pearl_pass' && shopVisited));
       if (avail.length > 0) {
         droppedRelic = avail[Math.floor(Math.random() * avail.length)];
       }
