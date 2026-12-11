@@ -3247,10 +3247,10 @@ html, body {
       <section class="center-panel-wrap">
         <div class="panel-box" style="text-align:center;">
           <h2 style="justify-content:center;font-size:30px;color:${isWin ? 'var(--gold)' : 'var(--crimson)'};">
-            ${isWin ? '🏆 通关胜利！你征服了潮汐巨蟹！' : '💀 航程终结 · 船只沉没'}
+            ${isWin ? '🏆 通关胜利！你征服了深渊克拉肯！' : '💀 航程终结 · 船只沉没'}
           </h2>
           <div class="panel-desc">
-            ${isWin ? '巨蟹退回深渊，第一幕航程圆满达成。你已掌握涨退潮汐的节奏！' : '深海暗流吞没了甲板，调整潮汐牌组策略再次挑战吧。'}
+            ${isWin ? '从浅海暗礁到深渊海沟，两幕 24 个节点航程圆满达成。你已彻底驾驭涨退潮汐的节奏！' : '深海暗流吞没了甲板，调整潮汐牌组策略再次挑战吧。'}
           </div>
           <div class="stats-grid">
             <div class="stat-box"><div class="k">本局用时</div><div class="v">${formatTime(G.elapsedSec)}</div></div>
@@ -3323,7 +3323,7 @@ html, body {
             <div class="guide-block">
               <h4>🏆 3. 怎么赢得胜利？</h4>
               <p>点击航线图上闪烁的下一节点逐步推进，穿越战斗、精英、事件、商店与灯塔休息点，沿途收集更强卡牌与遗物来构筑牌组。</p>
-              <p>最终抵达终点并击败 <b>BOSS【潮汐巨蟹】</b> 即可通关胜利！战斗中请留意敌人头顶的意图提示，合理叠格挡保命——若生命值归零则航程终结。</p>
+              <p>先击败第一幕终点 <b>BOSS【潮汐巨蟹】</b> 潜入深渊海沟，再于第二幕终点击败 <b>BOSS【深渊克拉肯】</b> 即可全幕通关！战斗中请留意敌人头顶的意图提示，合理叠格挡保命——若生命值归零则航程终结。</p>
             </div>
           </div>
           <div class="guide-modal-foot">
@@ -3390,6 +3390,7 @@ html, body {
     if (action === 'view-discard') { openPileModal('弃牌堆', G.combat.discardPile); return; }
     if (action === 'end-turn') { endPlayerTurn(); return; }
     if (action === 'finish-node') { finishCurrentNode(); return; }
+    if (action === 'enter-act-2') { enterAct2(); return; }
     if (action === 'close-modal') { closeModal(); return; }
     if (action === 'close-modal-bg') {
       if (e.target === target) closeModal();
@@ -3485,8 +3486,8 @@ html, body {
       return;
     }
     if (target.dataset.eventChoice !== undefined) {
-      const node = MAP_NODES.find(n => n.id === G.currentNodeId);
-      const ev = EVENTS[G.currentEventId || node.eventId];
+      const node = getCurrentMapNodes().find(n => n.id === G.currentNodeId);
+      const ev = EVENTS[G.currentEventId || (node && node.eventId)];
       ev.choices[Number(target.dataset.eventChoice)].run();
       return;
     }
