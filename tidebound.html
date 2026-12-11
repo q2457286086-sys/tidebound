@@ -756,6 +756,72 @@ html, body {
       id: 'abyss_discipline', name: '深潜铁律', type: 'power', element: 'neutral', tideTag: 'calm',
       cost: 1, rarity: 'rare', base: { powerKey: 'turnBlock', powerVal: 4 }, up: { powerKey: 'turnBlock', powerVal: 6 },
       art: '⚓💎', desc: c => `每回合开始时获得 ${c.powerVal} 点格挡。`
+    },
+
+    // --- EXPANSION: WATER (4) ---
+    whirlpool_sweep: {
+      id: 'whirlpool_sweep', name: '漩涡横扫', type: 'attack', element: 'water', tideTag: 'tide+',
+      cost: 2, rarity: 'uncommon', base: { dmg: 8, aoe: true, weak: 1 }, up: { dmg: 11, aoe: true, weak: 2 },
+      art: '🌀⚔️', desc: c => `对所有敌人造成 {D} 点伤害，施加 ${c.weak} 层虚弱。`
+    },
+    frost_spray: {
+      id: 'frost_spray', name: '寒潮喷涌', type: 'attack', element: 'water', tideTag: 'tide+',
+      cost: 1, rarity: 'common', base: { dmg: 6, blockHigh: 5 }, up: { dmg: 9, blockHigh: 8 },
+      art: '❄️🌊', desc: c => `造成 {D} 点伤害；涨潮时额外获得 ${c.blockHigh} 点格挡。`
+    },
+    spring_tide_blessing: {
+      id: 'spring_tide_blessing', name: '大潮祈愿', type: 'skill', element: 'water', tideTag: 'tide+',
+      cost: 1, rarity: 'uncommon', base: { block: 6, drawHigh: 2 }, up: { block: 9, drawHigh: 3 },
+      art: '🌊🙏', desc: c => `获得 {B} 点格挡；涨潮时额外抽 ${c.drawHigh} 张牌。`
+    },
+    abyss_mirror: {
+      id: 'abyss_mirror', name: '深海镜潮', type: 'power', element: 'water', tideTag: 'tide+',
+      cost: 1, rarity: 'rare', base: { powerKey: 'highDraw', powerVal: 1, block: 5 }, up: { powerKey: 'highDraw', powerVal: 1, block: 9 },
+      art: '🪞🌊', desc: c => `获得 {B} 点格挡；涨潮回合初额外抽 ${c.powerVal} 张牌。`
+    },
+
+    // --- EXPANSION: FIRE (4) ---
+    cinder_volley: {
+      id: 'cinder_volley', name: '余烬连弹', type: 'attack', element: 'fire', tideTag: 'tide-',
+      cost: 1, rarity: 'common', base: { dmg: 3, hits: 3 }, up: { dmg: 4, hits: 3 },
+      art: '🔥☄️', desc: c => `造成 {D} 点伤害 ${c.hits} 次。`
+    },
+    thermal_vent: {
+      id: 'thermal_vent', name: '海底热泉', type: 'attack', element: 'fire', tideTag: 'tide-',
+      cost: 2, rarity: 'uncommon', base: { dmg: 9, aoe: true, vuln: 1 }, up: { dmg: 13, aoe: true, vuln: 2 },
+      art: '♨️🔥', desc: c => `对所有敌人造成 {D} 点伤害，施加 ${c.vuln} 层易伤。`
+    },
+    ash_barrier: {
+      id: 'ash_barrier', name: '灰烬壁垒', type: 'skill', element: 'fire', tideTag: 'tide-',
+      cost: 1, rarity: 'common', base: { block: 6, strLow: 1 }, up: { block: 9, strLow: 2 },
+      art: '🧱🔥', desc: c => `获得 {B} 点格挡；退潮时获得 ${c.strLow} 点力量。`
+    },
+    volcanic_surge: {
+      id: 'volcanic_surge', name: '地热沸腾', type: 'power', element: 'fire', tideTag: 'tide-',
+      cost: 2, rarity: 'rare', base: { str: 2, powerKey: 'lowEnergy', powerVal: 1 }, up: { str: 3, powerKey: 'lowEnergy', powerVal: 1 },
+      art: '🌋⚡', desc: c => `获得 ${c.str} 点力量；退潮回合初额外获得 ${c.powerVal} 点能量。`
+    },
+
+    // --- EXPANSION: TIDE (4) ---
+    tidal_whip: {
+      id: 'tidal_whip', name: '潮汐鞭击', type: 'attack', element: 'neutral', tideTag: 'tide+',
+      cost: 1, rarity: 'common', base: { dmg: 7, draw: 1 }, up: { dmg: 10, draw: 1 },
+      art: '🌊🏏', desc: c => `造成 {D} 点伤害，抽 ${c.draw} 张牌。`
+    },
+    riptide_fang: {
+      id: 'riptide_fang', name: '逆流突刺', type: 'attack', element: 'neutral', tideTag: 'tide-',
+      cost: 1, rarity: 'common', base: { dmg: 8, vuln: 1 }, up: { dmg: 11, vuln: 2 },
+      art: '🌀🗡️', desc: c => `造成 {D} 点伤害，施加 ${c.vuln} 层易伤。`
+    },
+    equinox_pulse: {
+      id: 'equinox_pulse', name: '分潮脉冲', type: 'skill', element: 'neutral', tideTag: 'calm',
+      cost: 1, rarity: 'uncommon', base: { block: 5, drawHigh: 1, energyLow: 1, healMid: 4 }, up: { block: 8, drawHigh: 2, energyLow: 1, healMid: 6 },
+      art: '⚖️✨', desc: c => `获得 {B} 点格挡；涨潮抽 ${c.drawHigh} 牌，退潮获 ${c.energyLow} 能量，平潮回 ${c.healMid} 生命。`
+    },
+    lunar_compass: {
+      id: 'lunar_compass', name: '月相潮律', type: 'power', element: 'neutral', tideTag: 'calm',
+      cost: 1, rarity: 'rare', base: { powerKey: 'tidePulse', powerVal: 4 }, up: { powerKey: 'tidePulse', powerVal: 6 },
+      art: '🌙🌊', desc: c => `每回合首次出牌改变潮汐时，获得 ${c.powerVal} 格挡并对随机敌人造成 ${c.powerVal} 伤害。`
     }
   };
 
@@ -802,6 +868,16 @@ html, body {
       id: 'sea_compass', name: '航海罗盘', price: 125,
       desc: '每场战斗每打出 4 张牌，抽 1 张牌。',
       svg: `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="#0f294a" stroke="#38bdf8" stroke-width="2"/><polygon points="16,7 20,16 16,25 12,16" fill="#f43f5e"/><polygon points="16,7 20,16 16,16 12,16" fill="#38bdf8"/></svg>`
+    },
+    tide_bell: {
+      id: 'tide_bell', name: '潮汐铜铃', price: 115,
+      desc: '处于涨潮时，每回合开始对随机敌人造成 4 点伤害。',
+      svg: `<svg viewBox="0 0 32 32"><path d="M16 5a7 7 0 0 0-7 7v6l-3 4h20l-3-4v-6a7 7 0 0 0-7-7z" fill="#d97706" stroke="#fde68a" stroke-width="2"/><circle cx="16" cy="25" r="2.5" fill="#fef08a"/></svg>`
+    },
+    starfish_charm: {
+      id: 'starfish_charm', name: '海星护符', price: 110,
+      desc: '每次战斗胜利后回复 5 点生命。',
+      svg: `<svg viewBox="0 0 32 32"><polygon points="16,4 19.5,12 28,13 21.5,18.5 23.5,27 16,22.5 8.5,27 10.5,18.5 4,13 12.5,12" fill="#f97316" stroke="#fed7aa" stroke-width="2" stroke-linejoin="round"/></svg>`
     }
   };
 
@@ -869,6 +945,42 @@ html, body {
         { type: 'debuff', dmg: 12, vuln: 2, label: '渊海震荡' }
       ],
       svg: `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="70" rx="38" ry="26" fill="#9f1239" stroke="#38bdf8" stroke-width="3.5"/><path d="M24 58C6 42 8 16 26 16c12 0 14 18 10 28z" fill="#e11d48" stroke="#7dd3fc" stroke-width="3"/><path d="M96 58c18-16 16-42-2-42-12 0-14 18-10 28z" fill="#e11d48" stroke="#7dd3fc" stroke-width="3"/><circle cx="46" cy="58" r="5" fill="#fde047"/><circle cx="74" cy="58" r="5" fill="#fde047"/><path d="M44 76q16 10 32 0" stroke="#bae6fd" stroke-width="3" fill="none"/><path d="M24 88l-12 14M38 94l-6 14M82 94l6 14M96 88l12 14" stroke="#fb7185" stroke-width="4" stroke-linecap="round"/></svg>`
+    },
+    angler: {
+      id: 'angler', name: '灯笼鮟鱇', maxHp: 42,
+      moves: [
+        { type: 'debuff', dmg: 7, weak: 2, label: '幽光诱惑' },
+        { type: 'attack', dmg: 12, label: '深渊巨口' },
+        { type: 'defend', block: 8, tideShift: -1, label: '暗流潜伏(汐-1)' }
+      ],
+      svg: `<svg viewBox="0 0 120 120"><ellipse cx="62" cy="68" rx="34" ry="26" fill="#1e3a5f" stroke="#60a5fa" stroke-width="3"/><path d="M58 42C52 16 24 14 22 32" fill="none" stroke="#93c5fd" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="36" r="7" fill="#fef08a" stroke="#f59e0b" stroke-width="2"/><circle cx="48" cy="60" r="4" fill="#fde047"/><path d="M32 76h34l-6 8-6-7-6 7-6-7-6 7z" fill="#e2e8f0"/></svg>`
+    },
+    manta: {
+      id: 'manta', name: '风暴蝠鲼', maxHp: 38,
+      moves: [
+        { type: 'attack', dmg: 6, hits: 2, label: '双翼疾掠' },
+        { type: 'defend', block: 7, str: 2, tideShift: 1, label: '御浪滑翔(潮+1)' },
+        { type: 'attack', dmg: 10, label: '尾刺贯击' }
+      ],
+      svg: `<svg viewBox="0 0 120 120"><path d="M60 22L108 58 76 74 60 106 44 74 12 58z" fill="#0369a1" stroke="#7dd3fc" stroke-width="3" stroke-linejoin="round"/><circle cx="49" cy="52" r="4" fill="#fef08a"/><circle cx="71" cy="52" r="4" fill="#fef08a"/><path d="M44 64q16 8 32 0" stroke="#bae6fd" stroke-width="2.5" fill="none"/></svg>`
+    },
+    nautilus: {
+      id: 'nautilus', name: '古壳鹦鹉螺', maxHp: 46,
+      moves: [
+        { type: 'defend', block: 12, label: '螺旋闭壳' },
+        { type: 'attack', dmg: 9, block: 5, label: '喷流撞击' },
+        { type: 'debuff', dmg: 8, vuln: 2, label: '高压水箭' }
+      ],
+      svg: `<svg viewBox="0 0 120 120"><circle cx="62" cy="56" r="32" fill="#b45309" stroke="#fde68a" stroke-width="3"/><path d="M62 56m-18 0a18 18 0 1 0 36 0a12 12 0 1 0-24 0a6 6 0 1 0 12 0" fill="none" stroke="#fef3c7" stroke-width="3"/><circle cx="38" cy="70" r="5" fill="#0f172a"/><path d="M36 82l-12 14M44 86l-6 16M54 88l2 14" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/></svg>`
+    },
+    siren: {
+      id: 'siren', name: '暗礁海妖', maxHp: 40,
+      moves: [
+        { type: 'debuff', dmg: 6, weak: 1, vuln: 1, label: '迷雾魅音' },
+        { type: 'attack', dmg: 11, tideShift: 1, label: '引潮高歌(潮+1)' },
+        { type: 'defend', block: 9, str: 2, label: '海螺护障' }
+      ],
+      svg: `<svg viewBox="0 0 120 120"><circle cx="60" cy="44" r="20" fill="#581c87" stroke="#e879f9" stroke-width="3"/><path d="M34 42c6-24 46-24 52 0 4 16 14 28 8 44-16-8-52-8-68 0-6-16 4-28 8-44z" fill="#7e22ce" fill-opacity="0.7" stroke="#d8b4fe" stroke-width="2.5"/><circle cx="52" cy="42" r="4" fill="#fde047"/><circle cx="68" cy="42" r="4" fill="#fde047"/><path d="M48 56q12 8 24 0" stroke="#f0abfc" stroke-width="2.5" fill="none"/></svg>`
     }
   };
 
@@ -879,15 +991,15 @@ html, body {
   // 12-node Act 1 Map: 6 Battles, 1 Elite, 1 Rest, 1 Shop, 2 Events, 1 Boss
   const MAP_NODES = [
     { id: 'n0',  type: 'battle', name: '浅海巡哨', x: 9,  y: 50, next: ['n1', 'n2'], enemies: ['jellyfish'] },
-    { id: 'n1',  type: 'battle', name: '珊瑚礁群', x: 23, y: 28, next: ['n3', 'n4'], enemies: ['hermit'] },
+    { id: 'n1',  type: 'battle', name: '珊瑚礁群', x: 23, y: 28, next: ['n3', 'n4'], enemies: ['hermit'], enemyPools: [['hermit'], ['nautilus']] },
     { id: 'n2',  type: 'event',  name: '沉船残骸', x: 23, y: 72, next: ['n4', 'n5'], eventId: 'sunken_vault' },
     { id: 'n3',  type: 'event',  name: '深海神龛', x: 38, y: 18, next: ['n6'],       eventId: 'abyss_shrine' },
-    { id: 'n4',  type: 'battle', name: '涡流海沟', x: 38, y: 50, next: ['n6', 'n7'], enemies: ['eel'] },
-    { id: 'n5',  type: 'battle', name: '暗礁浅滩', x: 38, y: 82, next: ['n7'],       enemies: ['skeleton'] },
+    { id: 'n4',  type: 'battle', name: '涡流海沟', x: 38, y: 50, next: ['n6', 'n7'], enemies: ['eel'], enemyPools: [['eel'], ['manta']] },
+    { id: 'n5',  type: 'battle', name: '暗礁浅滩', x: 38, y: 82, next: ['n7'],       enemies: ['skeleton'], enemyPools: [['skeleton'], ['angler']] },
     { id: 'n6',  type: 'elite',  name: '渊海霸主', x: 54, y: 30, next: ['n8', 'n9'], enemies: ['lobster'] },
     { id: 'n7',  type: 'shop',   name: '珊瑚黑市', x: 54, y: 70, next: ['n8', 'n9'] },
-    { id: 'n8',  type: 'battle', name: '巨浪海峡', x: 69, y: 30, next: ['n10'],      enemies: ['urchin', 'jellyfish'] },
-    { id: 'n9',  type: 'battle', name: '热泉海岭', x: 69, y: 70, next: ['n10'],      enemies: ['skeleton', 'eel'] },
+    { id: 'n8',  type: 'battle', name: '巨浪海峡', x: 69, y: 30, next: ['n10'],      enemies: ['urchin', 'jellyfish'], enemyPools: [['urchin', 'jellyfish'], ['siren', 'jellyfish']] },
+    { id: 'n9',  type: 'battle', name: '热泉海岭', x: 69, y: 70, next: ['n10'],      enemies: ['skeleton', 'eel'], enemyPools: [['skeleton', 'eel'], ['angler', 'manta'], ['nautilus', 'siren']] },
     { id: 'n10', type: 'rest',   name: '灯塔锚地', x: 81, y: 50, next: ['n11'] },
     { id: 'n11', type: 'boss',   name: '潮汐巨蟹', x: 92, y: 50, next: [],           enemies: ['tide_crab'] }
   ];
@@ -952,6 +1064,106 @@ html, body {
             openCardPicker('选择 1 张卡牌进行升级', G.deck.filter(c => !c.upgraded), card => {
               card.upgraded = true;
               showToast(`已升级【${CARD_DEFS[card.id].name}+】`);
+              finishCurrentNode();
+            }, () => finishCurrentNode());
+          }
+        }
+      ]
+    },
+    ghost_lighthouse: {
+      title: '幽灵灯塔',
+      desc: '浓雾中浮现一座废弃的礁石灯塔，塔顶的古老油灯仍自行燃烧。塔内留有一台潮汐校准仪与一箱未拆封的航海日志。',
+      choices: [
+        {
+          title: '凝视幽光校准罗盘',
+          desc: '失去 6 点生命，随机获得 1 张稀有卡牌。',
+          run: () => {
+            G.hp = Math.max(1, G.hp - 6);
+            const rarePool = REWARD_POOL.filter(id => CARD_DEFS[id].rarity === 'rare');
+            const pick = rarePool[Math.floor(Math.random() * rarePool.length)];
+            G.deck.push(makeCard(pick));
+            showToast(`失去 6 生命，获得稀有卡【${CARD_DEFS[pick].name}】`);
+            finishCurrentNode();
+          }
+        },
+        {
+          title: '翻阅航海日志休整',
+          desc: '回复 12 点生命，获得 20 金币。',
+          run: () => {
+            G.hp = Math.min(G.maxHp, G.hp + 12);
+            G.gold += 20;
+            showToast('回复 12 生命，获得 20 金币');
+            finishCurrentNode();
+          }
+        }
+      ]
+    },
+    pearl_merchant: {
+      title: '深海珍珠客',
+      desc: '一名身披贝壳斗篷的神秘商旅在海沟边缘拦住了你，他愿用珍藏的潮汐秘宝或精简牌组的技艺与你交易。',
+      choices: [
+        {
+          title: '交易深海秘宝',
+          desc: '若拥有至少 35 金币，支付 35 金币获得 1 件随机遗物；否则获赠 25 金币盘缠。',
+          run: () => {
+            if (G.gold >= 35) {
+              const r = grantRandomRelic();
+              if (r) {
+                G.gold -= 35;
+                showToast(`支付 35 金币，获得遗物【${r.name}】`);
+              } else {
+                G.gold += 25;
+                showToast('你已集齐全部遗物，商旅赠予 25 金币');
+              }
+            } else {
+              G.gold += 25;
+              showToast('金币不足，商旅慷慨赠予 25 金币');
+            }
+            finishCurrentNode();
+          }
+        },
+        {
+          title: '请商旅精简牌组',
+          desc: '免费从牌组中永久移除 1 张卡牌（牌组不少于 5 张时）。',
+          run: () => {
+            if (G.deck.length <= 5) {
+              showToast('牌组已足够精简，改为回复 10 生命');
+              G.hp = Math.min(G.maxHp, G.hp + 10);
+              finishCurrentNode();
+              return;
+            }
+            openCardPicker('选择 1 张卡牌永久移除', G.deck, card => {
+              G.deck = G.deck.filter(c => c.uid !== card.uid);
+              showToast(`已移除【${CARD_DEFS[card.id].name}】`);
+              finishCurrentNode();
+            }, () => finishCurrentNode());
+          }
+        }
+      ]
+    },
+    tide_altar: {
+      title: '潮汐古坛',
+      desc: '海床裂缝中矗立着一座被水流环绕的双面石坛，一面刻着涨潮波纹，一面刻着退潮烈焰。',
+      choices: [
+        {
+          title: '向潮汐石坛祈福',
+          desc: '最大生命 +5 并回复 5 点生命。',
+          run: () => {
+            G.maxHp += 5;
+            G.hp = Math.min(G.maxHp, G.hp + 5);
+            showToast('最大生命 +5，回复 5 点生命');
+            finishCurrentNode();
+          }
+        },
+        {
+          title: '以旧牌置换新机',
+          desc: '选择牌组中 1 张卡牌移除，随机获得 2 张非初始卡牌。',
+          run: () => {
+            openCardPicker('选择 1 张卡牌进行置换', G.deck, card => {
+              G.deck = G.deck.filter(c => c.uid !== card.uid);
+              const picks = shuffle(REWARD_POOL).slice(0, 2);
+              picks.forEach(id => G.deck.push(makeCard(id)));
+              showToast(`置换获得【${CARD_DEFS[picks[0]].name}】与【${CARD_DEFS[picks[1]].name}】`);
               finishCurrentNode();
             }, () => finishCurrentNode());
           }
@@ -1037,6 +1249,8 @@ html, body {
       ],
       visited: [],
       currentNodeId: null,
+      seenEvents: [],
+      currentEventId: null,
       kills: 0,
       startTime: Date.now(),
       elapsedSec: 0,
@@ -1084,6 +1298,11 @@ html, body {
       G.screen = 'shop';
       render();
     } else if (node.type === 'event') {
+      const pool = Object.keys(EVENTS).filter(id => !G.seenEvents.includes(id));
+      const candidates = pool.length ? pool : Object.keys(EVENTS);
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+      G.currentEventId = picked;
+      if (!G.seenEvents.includes(picked)) G.seenEvents.push(picked);
       G.screen = 'event';
       render();
     }
@@ -1130,7 +1349,10 @@ html, body {
   }
 
   function startCombat(node) {
-    const enemies = node.enemies.map((eid, idx) => {
+    const enemyIds = node.enemyPools
+      ? node.enemyPools[Math.floor(Math.random() * node.enemyPools.length)]
+      : node.enemies;
+    const enemies = enemyIds.map((eid, idx) => {
       const def = ENEMY_DEFS[eid];
       return {
         uid: idx + 1,
@@ -1158,7 +1380,8 @@ html, body {
       str: 0,
       weak: 0,
       vuln: 0,
-      powers: { tideRes: 0, highArmor: 0, ebbBurn: 0, turnBlock: 0 },
+      powers: { tideRes: 0, highArmor: 0, ebbBurn: 0, turnBlock: 0, highDraw: 0, lowEnergy: 0, tidePulse: 0 },
+      tidePulseUsedThisTurn: false,
       cardsPlayedCount: 0,
       drawPile: shuffle(G.deck.map(c => ({ ...c }))),
       hand: [],
@@ -1179,6 +1402,7 @@ html, body {
     c.turn += 1;
     c.block = 0;
     c.energy = c.maxEnergy;
+    c.tidePulseUsedThisTurn = false;
 
     // Auto-advance tide +1 every turn from turn 2 onward
     if (c.turn > 1) {
@@ -1197,6 +1421,19 @@ html, body {
       addLog('【余烬珊瑚】退潮护佑，获得 4 点格挡', 'good');
     }
 
+    // Relic: 潮汐铜铃 (涨潮回合初对随机敌人造成 4 点伤害)
+    if (getTideInfo(c.tide).state === 'high' && hasRelic('tide_bell')) {
+      const alive = c.enemies.filter(e => e.hp > 0);
+      if (alive.length > 0) {
+        const randE = alive[Math.floor(Math.random() * alive.length)];
+        dealDamageToEnemy(randE, 4, '【潮汐铜铃】');
+        if (c.enemies.every(e => e.hp <= 0)) {
+          handleCombatWin();
+          return;
+        }
+      }
+    }
+
     // Powers at turn start
     if (c.powers.turnBlock > 0) {
       c.block += c.powers.turnBlock;
@@ -1206,8 +1443,16 @@ html, body {
       c.block += c.powers.highArmor;
       addLog(`【海神之怒】涨潮赐福，获得 ${c.powers.highArmor} 点格挡`, 'good');
     }
+    if (c.powers.lowEnergy > 0 && getTideInfo(c.tide).state === 'low') {
+      c.energy += c.powers.lowEnergy;
+      addLog(`【地热沸腾】退潮沸涌，获得 ${c.powers.lowEnergy} 点能量`, 'good');
+    }
 
     drawCards(5);
+    if (c.powers.highDraw > 0 && getTideInfo(c.tide).state === 'high') {
+      drawCards(c.powers.highDraw);
+      addLog(`【深海镜潮】涨潮映照，额外抽 ${c.powers.highDraw} 张牌`, 'tide');
+    }
     ensureValidTarget();
     render();
   }
@@ -1313,23 +1558,56 @@ html, body {
     const blkVal = calcCardBlock(card);
 
     // Apply effects
-    if (dmgVal !== null && target) {
+    if (dmgVal !== null) {
       const hits = st.hits || 1;
-      for (let h = 0; h < hits; h++) {
-        if (target.hp > 0) dealDamageToEnemy(target, dmgVal, `【${def.name}】`);
+      if (st.aoe) {
+        for (let h = 0; h < hits; h++) {
+          for (const enemy of c.enemies) {
+            if (enemy.hp > 0) {
+              const eDmg = calcCardDamage(card, enemy);
+              dealDamageToEnemy(enemy, eDmg, `【${def.name}】`);
+            }
+          }
+        }
+      } else if (target) {
+        for (let h = 0; h < hits; h++) {
+          if (target.hp > 0) dealDamageToEnemy(target, dmgVal, `【${def.name}】`);
+        }
       }
     }
     if (blkVal !== null) {
       c.block += blkVal;
       addLog(`【${def.name}】获得 ${blkVal} 点格挡`, 'good');
     }
-    if (st.vuln && target && target.hp > 0) {
-      target.vuln += st.vuln;
-      addLog(`对【${target.name}】施加 ${st.vuln} 层易伤`);
+    if (st.blockHigh && tideBefore === 'high') {
+      c.block += st.blockHigh;
+      addLog(`涨潮特效：额外获得 ${st.blockHigh} 点格挡`, 'tide');
     }
-    if (st.weak && target && target.hp > 0) {
-      target.weak += st.weak;
-      addLog(`对【${target.name}】施加 ${st.weak} 层虚弱`);
+    if (st.vuln) {
+      if (st.aoe) {
+        for (const enemy of c.enemies) {
+          if (enemy.hp > 0) {
+            enemy.vuln += st.vuln;
+            addLog(`对【${enemy.name}】施加 ${st.vuln} 层易伤`);
+          }
+        }
+      } else if (target && target.hp > 0) {
+        target.vuln += st.vuln;
+        addLog(`对【${target.name}】施加 ${st.vuln} 层易伤`);
+      }
+    }
+    if (st.weak) {
+      if (st.aoe) {
+        for (const enemy of c.enemies) {
+          if (enemy.hp > 0) {
+            enemy.weak += st.weak;
+            addLog(`对【${enemy.name}】施加 ${st.weak} 层虚弱`);
+          }
+        }
+      } else if (target && target.hp > 0) {
+        target.weak += st.weak;
+        addLog(`对【${target.name}】施加 ${st.weak} 层虚弱`);
+      }
     }
     if (st.weakLow && tideBefore === 'low' && target && target.hp > 0) {
       target.weak += st.weakLow;
@@ -1338,6 +1616,10 @@ html, body {
     if (st.str) {
       c.str += st.str;
       addLog(`获得 ${st.str} 点力量`, 'good');
+    }
+    if (st.strLow && tideBefore === 'low') {
+      c.str += st.strLow;
+      addLog(`退潮特效：获得 ${st.strLow} 点力量`, 'tide');
     }
     if (st.energy) {
       c.energy += st.energy;
@@ -1350,6 +1632,10 @@ html, body {
     if (st.healHigh && tideBefore === 'high') {
       G.hp = Math.min(G.maxHp, G.hp + st.healHigh);
       addLog(`涨潮特效：回复 ${st.healHigh} 点生命`, 'good');
+    }
+    if (st.healMid && tideBefore === 'mid') {
+      G.hp = Math.min(G.maxHp, G.hp + st.healMid);
+      addLog(`平潮特效：回复 ${st.healMid} 点生命`, 'good');
     }
     if (st.draw) {
       drawCards(st.draw);
@@ -1371,6 +1657,18 @@ html, body {
     const tagDelta = TIDE_TAG_META[def.tideTag].delta;
     if (tagDelta !== 0) {
       shiftTide(tagDelta, `打出${tagDelta > 0 ? '潮卡' : '汐卡'}【${def.name}】`);
+      if (c.powers.tidePulse > 0 && !c.tidePulseUsedThisTurn) {
+        c.tidePulseUsedThisTurn = true;
+        c.block += c.powers.tidePulse;
+        const alive = c.enemies.filter(e => e.hp > 0);
+        if (alive.length > 0) {
+          const randE = alive[Math.floor(Math.random() * alive.length)];
+          dealDamageToEnemy(randE, c.powers.tidePulse, '【月相潮律】');
+          addLog(`【月相潮律】潮汐变动，获得 ${c.powers.tidePulse} 格挡并造成 ${c.powers.tidePulse} 伤害`, 'good');
+        } else {
+          addLog(`【月相潮律】潮汐变动，获得 ${c.powers.tidePulse} 格挡`, 'good');
+        }
+      }
     }
     if (def.tideTag === 'tide+' && c.powers.tideRes > 0) {
       c.block += c.powers.tideRes;
@@ -1479,6 +1777,11 @@ html, body {
   function handleCombatWin() {
     const c = G.combat;
     const node = c.node;
+
+    // Relic: 海星护符 (战斗胜利后回复 5 点生命)
+    if (hasRelic('starfish_charm') && G.hp < G.maxHp) {
+      G.hp = Math.min(G.maxHp, G.hp + 5);
+    }
 
     // Boss defeated -> Victory screen!
     if (node.type === 'boss') {
@@ -1680,7 +1983,7 @@ html, body {
         </div>
 
         <button class="btn btn-primary menu-start-btn" data-action="start-run">⚓ 开始新航程</button>
-        <div class="menu-foot">24 张卡牌 · 7 种深海敌手（含 BOSS 潮汐巨蟹）· 8 件遗物 · 纯单文件离线运行</div>
+        <div class="menu-foot">36 张卡牌 · 11 种深海敌手（含 BOSS 潮汐巨蟹）· 10 件遗物 · 5 个事件 · 纯单文件离线运行</div>
       </section>
     `;
   }
@@ -1781,6 +2084,9 @@ html, body {
     if (c.powers.highArmor > 0) pStatus.push(`<span class="status-tag power">🔱 海怒 +${c.powers.highArmor}</span>`);
     if (c.powers.ebbBurn > 0) pStatus.push(`<span class="status-tag power">🔥 炽心 +${c.powers.ebbBurn}</span>`);
     if (c.powers.turnBlock > 0) pStatus.push(`<span class="status-tag power">⚓ 铁律 +${c.powers.turnBlock}</span>`);
+    if (c.powers.highDraw > 0) pStatus.push(`<span class="status-tag power">🪞 镜潮 +${c.powers.highDraw}</span>`);
+    if (c.powers.lowEnergy > 0) pStatus.push(`<span class="status-tag power">🌋 地热 +${c.powers.lowEnergy}</span>`);
+    if (c.powers.tidePulse > 0) pStatus.push(`<span class="status-tag power">🌙 潮律 +${c.powers.tidePulse}</span>`);
 
     // Enemies
     const enemiesHtml = c.enemies.map((e, idx) => {
@@ -1788,17 +2094,18 @@ html, body {
       const move = def.moves[e.moveIdx % def.moves.length];
       let intentCls = move.type;
       let intentText = '';
+      const shiftTag = move.tideShift ? (move.tideShift > 0 ? ` + 潮+${move.tideShift}` : ` + 汐${move.tideShift}`) : '';
       if (move.dmg) {
         const d = calcEnemyAttackDmg(e, move.dmg);
         intentText = `⚔️ ${d}${move.hits > 1 ? `×${move.hits}` : ''}`;
         if (move.block) intentText += ` + 🛡️${move.block}`;
         if (move.weak) intentText += ` + 虚弱`;
         if (move.vuln) intentText += ` + 易伤`;
-        if (move.tideShift) intentText += ` + 潮+${move.tideShift}`;
+        if (shiftTag) intentText += shiftTag;
       } else if (move.block) {
-        intentText = `🛡️ 格挡 ${move.block}${move.str ? ` + 力${move.str}` : ''}${move.weak ? ` + 虚弱` : ''}`;
+        intentText = `🛡️ 格挡 ${move.block}${move.str ? ` + 力${move.str}` : ''}${move.weak ? ` + 虚弱` : ''}${shiftTag}`;
       } else if (move.str) {
-        intentText = `💪 力量 +${move.str}`;
+        intentText = `💪 力量 +${move.str}${shiftTag}`;
       }
 
       const eStatus = [];
@@ -2020,7 +2327,7 @@ html, body {
 
   function renderEvent() {
     const node = MAP_NODES.find(n => n.id === G.currentNodeId);
-    const ev = EVENTS[node.eventId];
+    const ev = EVENTS[G.currentEventId || node.eventId];
     return `
       <section class="center-panel-wrap">
         <div class="panel-box">
@@ -2222,7 +2529,7 @@ html, body {
     }
     if (target.dataset.eventChoice !== undefined) {
       const node = MAP_NODES.find(n => n.id === G.currentNodeId);
-      const ev = EVENTS[node.eventId];
+      const ev = EVENTS[G.currentEventId || node.eventId];
       ev.choices[Number(target.dataset.eventChoice)].run();
       return;
     }
