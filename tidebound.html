@@ -605,6 +605,139 @@ html, body {
   right: 18px;
   z-index: 30;
 }
+
+/* Main Menu Actions & Best Record */
+.menu-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.menu-how-btn {
+  padding: 14px 24px;
+  font-size: 16px;
+  border-radius: 12px;
+  color: #bae6fd;
+  border-color: rgba(56, 189, 248, 0.5);
+}
+.menu-record {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 10px 20px;
+  border-radius: 12px;
+  background: rgba(8, 28, 52, 0.85);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  max-width: 780px;
+  width: 100%;
+}
+.record-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--text-dim);
+}
+.record-item strong {
+  color: #fde68a;
+  font-weight: 800;
+}
+.record-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(148, 163, 184, 0.28);
+}
+
+/* Onboarding / How-to-Play Overlay */
+.guide-modal-box {
+  width: 100%;
+  max-width: 680px;
+  max-height: 88vh;
+  background: linear-gradient(180deg, #0a2240 0%, #061529 100%);
+  border: 1.5px solid var(--border-bright);
+  border-radius: 16px;
+  padding: 22px 26px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+}
+.guide-modal-body {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 4px;
+  text-align: left;
+}
+.guide-block {
+  background: rgba(9, 28, 52, 0.82);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.guide-block h4 {
+  font-size: 15px;
+  color: #bae6fd;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.guide-block p {
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+.guide-block b {
+  color: var(--text-main);
+}
+.guide-tag-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 2px;
+}
+.guide-tag-item {
+  background: rgba(5, 16, 32, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 9px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.guide-tag-item .tag-pill {
+  align-self: flex-start;
+}
+.guide-tag-item span.desc {
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.45;
+}
+.guide-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(82, 179, 245, 0.18);
+}
+.guide-modal-hint {
+  font-size: 12px;
+  color: #7ca3c7;
+}
+@media (max-width: 680px) {
+  .guide-tag-list { grid-template-columns: 1fr; }
+  .record-sep { display: none; }
+}
 </style>
 </head>
 <body>
@@ -1106,6 +1239,72 @@ html, body {
       id: 'lunar_compass', name: '月相潮律', type: 'power', element: 'neutral', tideTag: 'calm',
       cost: 1, rarity: 'rare', base: { powerKey: 'tidePulse', powerVal: 4 }, up: { powerKey: 'tidePulse', powerVal: 6 },
       art: '🌙🌊', desc: c => `每回合首次出牌改变潮汐时，获得 ${c.powerVal} 格挡并对随机敌人造成 ${c.powerVal} 伤害。`
+    },
+
+    // --- ACT 2 EXPANSION: WATER (4) ---
+    abyssal_lance: {
+      id: 'abyssal_lance', name: '深渊水枪', type: 'attack', element: 'water', tideTag: 'tide+',
+      cost: 1, rarity: 'uncommon', base: { dmg: 7, vulnHigh: 2 }, up: { dmg: 10, vulnHigh: 3 },
+      art: '🔱💧', desc: c => `造成 {D} 点伤害；涨潮时施加 ${c.vulnHigh} 层易伤。`
+    },
+    deluge_crash: {
+      id: 'deluge_crash', name: '怒涛倾泻', type: 'attack', element: 'water', tideTag: 'tide+',
+      cost: 2, rarity: 'rare', base: { dmg: 10, aoe: true, block: 6 }, up: { dmg: 14, aoe: true, block: 9 },
+      art: '🌊💥', desc: c => `对所有敌人造成 {D} 点伤害，获得 {B} 点格挡。`
+    },
+    trench_shell: {
+      id: 'trench_shell', name: '海沟水盾', type: 'skill', element: 'water', tideTag: 'tide+',
+      cost: 1, rarity: 'common', base: { block: 7, weakHigh: 2 }, up: { block: 10, weakHigh: 3 },
+      art: '🐚🛡️', desc: c => `获得 {B} 点格挡；涨潮时施加 ${c.weakHigh} 层虚弱。`
+    },
+    ocean_current_form: {
+      id: 'ocean_current_form', name: '深流形态', type: 'power', element: 'water', tideTag: 'tide+',
+      cost: 2, rarity: 'rare', base: { powerKey: 'highStr', powerVal: 1, block: 6 }, up: { powerKey: 'highStr', powerVal: 2, block: 8 },
+      art: '🌀🔱', desc: c => `获得 {B} 点格挡；涨潮回合初获得 ${c.powerVal} 点力量。`
+    },
+
+    // --- ACT 2 EXPANSION: FIRE (4) ---
+    lava_harpoon: {
+      id: 'lava_harpoon', name: '熔岩鱼叉', type: 'attack', element: 'fire', tideTag: 'tide-',
+      cost: 1, rarity: 'common', base: { dmg: 8, drawLow: 1 }, up: { dmg: 11, drawLow: 2 },
+      art: '🔥🔱', desc: c => `造成 {D} 点伤害；退潮时额外抽 ${c.drawLow} 张牌。`
+    },
+    pyroclast_wave: {
+      id: 'pyroclast_wave', name: '火山碎屑', type: 'attack', element: 'fire', tideTag: 'tide-',
+      cost: 2, rarity: 'rare', base: { dmg: 6, hits: 3, weakLow: 2 }, up: { dmg: 8, hits: 3, weakLow: 3 },
+      art: '🌋☄️', desc: c => `造成 {D} 点伤害 ${c.hits} 次；退潮时施加 ${c.weakLow} 层虚弱。`
+    },
+    magma_vent_guard: {
+      id: 'magma_vent_guard', name: '地幔壁护', type: 'skill', element: 'fire', tideTag: 'tide-',
+      cost: 2, rarity: 'uncommon', base: { block: 12, energyLow: 1 }, up: { block: 16, energyLow: 1 },
+      art: '🌋🛡️', desc: c => `获得 {B} 点格挡；退潮时获得 ${c.energyLow} 点能量。`
+    },
+    cinder_furnace: {
+      id: 'cinder_furnace', name: '渊底熔炉', type: 'power', element: 'fire', tideTag: 'tide-',
+      cost: 1, rarity: 'rare', base: { powerKey: 'lowBlock', powerVal: 5 }, up: { powerKey: 'lowBlock', powerVal: 8 },
+      art: '🔥🏰', desc: c => `退潮回合初获得 ${c.powerVal} 点格挡。`
+    },
+
+    // --- ACT 2 EXPANSION: NEUTRAL / TIDE (4) ---
+    harpoon_chain: {
+      id: 'harpoon_chain', name: '链钩重击', type: 'attack', element: 'neutral', tideTag: 'calm',
+      cost: 1, rarity: 'common', base: { dmg: 9, block: 4 }, up: { dmg: 12, block: 6 },
+      art: '⛓️⚔️', desc: c => `造成 {D} 点伤害，获得 {B} 点格挡。`
+    },
+    maelstrom_strike: {
+      id: 'maelstrom_strike', name: '大漩涡斩', type: 'attack', element: 'neutral', tideTag: 'tide+',
+      cost: 2, rarity: 'uncommon', base: { dmg: 11, aoe: true }, up: { dmg: 15, aoe: true },
+      art: '🌀🗡️', desc: c => `对所有敌人造成 {D} 点伤害。`
+    },
+    tide_stabilizer: {
+      id: 'tide_stabilizer', name: '定潮仪', type: 'skill', element: 'neutral', tideTag: 'calm',
+      cost: 0, rarity: 'uncommon', base: { draw: 1, block: 4 }, up: { draw: 2, block: 5 },
+      art: '🧭🛡️', desc: c => `抽 ${c.draw} 张牌，获得 {B} 点格挡。`
+    },
+    abyss_beacon: {
+      id: 'abyss_beacon', name: '深渊信标', type: 'power', element: 'neutral', tideTag: 'calm',
+      cost: 1, rarity: 'rare', base: { powerKey: 'turnDmg', powerVal: 4 }, up: { powerKey: 'turnDmg', powerVal: 6 },
+      art: '🚨⚓', desc: c => `每回合开始时对所有敌人造成 ${c.powerVal} 点伤害。`
     }
   };
 
@@ -1162,6 +1361,16 @@ html, body {
       id: 'starfish_charm', name: '海星护符', price: 110,
       desc: '每次战斗胜利后回复 5 点生命。',
       svg: `<svg viewBox="0 0 32 32"><polygon points="16,4 19.5,12 28,13 21.5,18.5 23.5,27 16,22.5 8.5,27 10.5,18.5 4,13 12.5,12" fill="#f97316" stroke="#fed7aa" stroke-width="2" stroke-linejoin="round"/></svg>`
+    },
+    leviathan_tooth: {
+      id: 'leviathan_tooth', name: '巨鲸之牙', price: 140,
+      desc: '每场战斗开始时获得 1 点力量。',
+      svg: `<svg viewBox="0 0 32 32"><path d="M10 6c6 0 12 6 12 18-4-2-8-3-12-2 1-5 1-10 0-16z" fill="#f8fafc" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/><path d="M12 12c3 1 5 4 6 8" stroke="#94a3b8" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`
+    },
+    kraken_ink: {
+      id: 'kraken_ink', name: '海妖墨囊', price: 125,
+      desc: '每场战斗首回合对所有敌人施加 2 层虚弱。',
+      svg: `<svg viewBox="0 0 32 32"><path d="M16 5c4 6 9 10 9 16a9 9 0 1 1-18 0c0-6 5-10 9-16z" fill="#4c1d95" stroke="#c084fc" stroke-width="2"/><circle cx="13" cy="19" r="2.2" fill="#e9d5ff"/></svg>`
     }
   };
 
@@ -1265,6 +1474,53 @@ html, body {
         { type: 'defend', block: 9, str: 2, label: '海螺护障' }
       ],
       svg: `<svg viewBox="0 0 120 120"><circle cx="60" cy="44" r="20" fill="#581c87" stroke="#e879f9" stroke-width="3"/><path d="M34 42c6-24 46-24 52 0 4 16 14 28 8 44-16-8-52-8-68 0-6-16 4-28 8-44z" fill="#7e22ce" fill-opacity="0.7" stroke="#d8b4fe" stroke-width="2.5"/><circle cx="52" cy="42" r="4" fill="#fde047"/><circle cx="68" cy="42" r="4" fill="#fde047"/><path d="M48 56q12 8 24 0" stroke="#f0abfc" stroke-width="2.5" fill="none"/></svg>`
+    },
+    // --- ACT 2 ENEMIES (4) + ACT 2 BOSS (1) ---
+    trench_shark: {
+      id: 'trench_shark', name: '深渊锤头鲨', maxHp: 48,
+      moves: [
+        { type: 'attack', dmg: 12, label: '裂浪扑咬' },
+        { type: 'debuff', dmg: 8, vuln: 2, label: '血腥狂嗅' },
+        { type: 'defend', block: 9, str: 2, label: '潜流蓄势' }
+      ],
+      svg: `<svg viewBox="0 0 120 120"><path d="M18 42h84v16H78l-10 40-16 0-10-40H18z" fill="#334155" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="50" r="4" fill="#f43f5e"/><circle cx="94" cy="50" r="4" fill="#f43f5e"/><path d="M46 66h28l-5 8-5-6-4 6-4-6-5 6z" fill="#f8fafc"/></svg>`
+    },
+    coral_golem: {
+      id: 'coral_golem', name: '巨礁石像', maxHp: 54,
+      moves: [
+        { type: 'defend', block: 14, label: '礁岩壁垒' },
+        { type: 'attack', dmg: 13, tideShift: -1, label: '崩礁重压(汐-1)' },
+        { type: 'attack', dmg: 9, block: 8, label: '石拳震地' }
+      ],
+      svg: `<svg viewBox="0 0 120 120"><polygon points="34,26 86,26 98,58 84,96 36,96 22,58" fill="#475569" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round"/><rect x="40" y="46" width="12" height="8" rx="2" fill="#22d3ee"/><rect x="68" y="46" width="12" height="8" rx="2" fill="#22d3ee"/><path d="M42 74h36" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/><path d="M60 12v14M44 18l6 8M76 18l-6 8" stroke="#fb923c" stroke-width="3.5" stroke-linecap="round"/></svg>`
+    },
+    biolum_squid: {
+      id: 'biolum_squid', name: '幽光巨鱿', maxHp: 46,
+      moves: [
+        { type: 'attack', dmg: 6, hits: 2, label: '触腕连抽' },
+        { type: 'debuff', dmg: 7, weak: 2, tideShift: 1, label: '炫光墨涌(潮+1)' },
+        { type: 'defend', block: 10, str: 2, label: '深海拟态' }
+      ],
+      svg: `<svg viewBox="0 0 120 120"><path d="M60 14L88 54c0 14-12 22-28 22S32 68 32 54z" fill="#0f766e" stroke="#2dd4bf" stroke-width="3"/><circle cx="48" cy="54" r="5" fill="#fef08a"/><circle cx="72" cy="54" r="5" fill="#fef08a"/><path d="M38 74q-8 16 0 32M52 76q4 18-4 32M68 76q-4 18 4 32M82 74q8 16 0 32" stroke="#5eead4" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`
+    },
+    leviathan_eel: {
+      id: 'leviathan_eel', name: '渊海龙王鳗', maxHp: 86, isElite: true,
+      moves: [
+        { type: 'attack', dmg: 8, hits: 2, label: '雷龙双咬' },
+        { type: 'defend', block: 14, str: 2, tideShift: 1, label: '电弧缠身(潮+1)' },
+        { type: 'debuff', dmg: 12, vuln: 2, label: '深渊雷暴' }
+      ],
+      svg: `<svg viewBox="0 0 120 120"><path d="M18 92c14-36 30 6 44-28s30-46 40-26c8 16-10 44-32 54s-36 14-52 0z" fill="#1d4ed8" stroke="#facc15" stroke-width="3.5"/><path d="M74 28l12-10-4 14 14-6" stroke="#fde047" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="92" cy="40" r="5" fill="#fef08a"/><path d="M34 38l10 12-7 5 11 13" stroke="#38bdf8" stroke-width="3" fill="none"/></svg>`
+    },
+    abyss_kraken: {
+      id: 'abyss_kraken', name: '深渊克拉肯', maxHp: 138, isBoss: true,
+      moves: [
+        { type: 'attack', dmg: 14, vuln: 1, label: '深渊巨触' },
+        { type: 'defend', block: 16, str: 2, tideShift: -2, label: '墨雾潜渊(汐-2)' },
+        { type: 'attack', dmg: 9, hits: 2, weak: 1, label: '双触绞杀' },
+        { type: 'debuff', dmg: 13, tideShift: 2, label: '渊潮狂啸(潮+2)' }
+      ],
+      svg: `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="46" rx="32" ry="28" fill="#4c1d95" stroke="#c084fc" stroke-width="3.5"/><circle cx="48" cy="46" r="6" fill="#fde047"/><circle cx="72" cy="46" r="6" fill="#fde047"/><circle cx="48" cy="46" r="2.5" fill="#0f172a"/><circle cx="72" cy="46" r="2.5" fill="#0f172a"/><path d="M30 64c-14 14-14 34-2 42M44 70c-6 18-2 32 4 38M60 72v36M76 70c6 18 2 32-4 38M90 64c14 14 14 34 2 42" stroke="#a855f7" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M46 60q14 8 28 0" stroke="#e9d5ff" stroke-width="2.5" fill="none"/></svg>`
     }
   };
 
@@ -1287,6 +1543,24 @@ html, body {
     { id: 'n10', type: 'rest',   name: '灯塔锚地', x: 81, y: 50, next: ['n11'] },
     { id: 'n11', type: 'boss',   name: '潮汐巨蟹', x: 92, y: 50, next: [],           enemies: ['tide_crab'] }
   ];
+
+  // 12-node Act 2 Map: 6 Battles, 1 Elite, 1 Rest, 1 Shop, 2 Events, 1 Boss
+  const ACT2_MAP_NODES = [
+    { id: 'a2_n0',  type: 'battle', name: '海沟入口',   x: 9,  y: 50, next: ['a2_n1', 'a2_n2'], enemies: ['trench_shark'], enemyPools: [['trench_shark'], ['biolum_squid']] },
+    { id: 'a2_n1',  type: 'battle', name: '黑潮暗廊',   x: 23, y: 28, next: ['a2_n3', 'a2_n4'], enemies: ['coral_golem'], enemyPools: [['coral_golem'], ['trench_shark']] },
+    { id: 'a2_n2',  type: 'event',  name: '深渊裂隙',   x: 23, y: 72, next: ['a2_n4', 'a2_n5'], eventId: 'abyss_rift' },
+    { id: 'a2_n3',  type: 'event',  name: '鲸落墓场',   x: 38, y: 18, next: ['a2_n6'],          eventId: 'whale_graveyard' },
+    { id: 'a2_n4',  type: 'battle', name: '荧光断崖',   x: 38, y: 50, next: ['a2_n6', 'a2_n7'], enemies: ['biolum_squid'], enemyPools: [['biolum_squid'], ['coral_golem']] },
+    { id: 'a2_n5',  type: 'battle', name: '沉炉峡谷',   x: 38, y: 82, next: ['a2_n7'],          enemies: ['trench_shark', 'jellyfish'], enemyPools: [['trench_shark', 'jellyfish'], ['biolum_squid', 'manta']] },
+    { id: 'a2_n6',  type: 'elite',  name: '龙王渊巢',   x: 54, y: 30, next: ['a2_n8', 'a2_n9'], enemies: ['leviathan_eel'] },
+    { id: 'a2_n7',  type: 'shop',   name: '渊底黑市',   x: 54, y: 70, next: ['a2_n8', 'a2_n9'] },
+    { id: 'a2_n8',  type: 'battle', name: '高压海脊',   x: 69, y: 30, next: ['a2_n10'],         enemies: ['coral_golem', 'biolum_squid'], enemyPools: [['coral_golem', 'biolum_squid'], ['trench_shark', 'siren']] },
+    { id: 'a2_n9',  type: 'battle', name: '地热断层',   x: 69, y: 70, next: ['a2_n10'],         enemies: ['trench_shark', 'biolum_squid'], enemyPools: [['trench_shark', 'biolum_squid'], ['coral_golem', 'angler']] },
+    { id: 'a2_n10', type: 'rest',   name: '深潜补给站', x: 81, y: 50, next: ['a2_n11'] },
+    { id: 'a2_n11', type: 'boss',   name: '深渊克拉肯', x: 92, y: 50, next: [],                 enemies: ['abyss_kraken'] }
+  ];
+
+  const ACT2_EVENT_IDS = ['abyss_rift', 'sunken_forge', 'whale_graveyard'];
 
   const NODE_TYPE_META = {
     battle: { icon: '⚔️', label: '战斗' },
@@ -1456,6 +1730,104 @@ html, body {
           }
         }
       ]
+    },
+    // --- ACT 2 EVENTS (3) ---
+    abyss_rift: {
+      title: '深渊裂隙',
+      desc: '海沟底部裂开一道泛着靛蓝电弧的暗流缝隙。缝隙深处飘出一张散发强光的强化海图，也可趁机修补船体并收集浮财。',
+      choices: [
+        {
+          title: '汲取裂隙暗能',
+          desc: '失去 8 点生命，随机获得 1 张已升级（+）的非初始卡牌。',
+          run: () => {
+            G.hp = Math.max(1, G.hp - 8);
+            SFX.hurt();
+            const pick = REWARD_POOL[Math.floor(Math.random() * REWARD_POOL.length)];
+            G.deck.push(makeCard(pick, true));
+            showToast(`失去 8 生命，获得强化卡【${CARD_DEFS[pick].name}+】`);
+            finishCurrentNode();
+          }
+        },
+        {
+          title: '封堵裂隙护航',
+          desc: '回复 18 点生命，获得 15 金币。',
+          run: () => {
+            G.hp = Math.min(G.maxHp, G.hp + 18);
+            G.gold += 15;
+            showToast('回复 18 生命，获得 15 金币');
+            finishCurrentNode();
+          }
+        }
+      ]
+    },
+    sunken_forge: {
+      title: '海底沉炉',
+      desc: '海底热泉口旁矗立着一座古老铸铁炉，炉膛中仍有暗红地热翻涌。你可以借余火重铸牌组，或熔炼沉船废铁换取金币。',
+      choices: [
+        {
+          title: '重铸两张卡牌',
+          desc: '支付 30 金币（不足则失去 6 点生命），随机升级牌组中最多 2 张未升级的卡牌。',
+          run: () => {
+            if (G.gold >= 30) {
+              G.gold -= 30;
+            } else {
+              G.hp = Math.max(1, G.hp - 6);
+              SFX.hurt();
+            }
+            const upgradable = shuffle(G.deck.filter(c => !c.upgraded)).slice(0, 2);
+            upgradable.forEach(c => { c.upgraded = true; });
+            if (upgradable.length > 0) {
+              const names = upgradable.map(c => `【${CARD_DEFS[c.id].name}+】`).join('、');
+              showToast(`重铸完成，升级了 ${names}`);
+            } else {
+              showToast('所有卡牌均已升级，改为回复 12 生命');
+              G.hp = Math.min(G.maxHp, G.hp + 12);
+            }
+            finishCurrentNode();
+          }
+        },
+        {
+          title: '熔炼沉船废铁',
+          desc: '获得 40 金币。',
+          run: () => {
+            G.gold += 40;
+            showToast('熔炼沉船废铁，获得 40 金币');
+            finishCurrentNode();
+          }
+        }
+      ]
+    },
+    whale_graveyard: {
+      title: '鲸落墓场',
+      desc: '幽暗海床上静卧着一具庞大的远古巨鲸骨架，周围环绕着发光鱼群。鲸骨间既涌动着生机，也埋藏着深海秘宝。',
+      choices: [
+        {
+          title: '向巨鲸遗骸致敬',
+          desc: '最大生命 +6 并回复 10 点生命。',
+          run: () => {
+            G.maxHp += 6;
+            G.hp = Math.min(G.maxHp, G.hp + 10);
+            showToast('最大生命 +6，回复 10 点生命');
+            finishCurrentNode();
+          }
+        },
+        {
+          title: '搜寻鲸骨秘宝',
+          desc: '失去 10 点生命，获得 1 件随机未拥有的遗物（已集齐则改为获得 50 金币）。',
+          run: () => {
+            G.hp = Math.max(1, G.hp - 10);
+            SFX.hurt();
+            const r = grantRandomRelic();
+            if (r) {
+              showToast(`失去 10 生命，获得遗物【${r.name}】`);
+            } else {
+              G.gold += 50;
+              showToast('失去 10 生命，改为获得 50 金币');
+            }
+            finishCurrentNode();
+          }
+        }
+      ]
     }
   };
 
@@ -1466,6 +1838,126 @@ html, body {
   let uidSeq = 1;
   let G = null; // Global run state
   let timerHandle = null;
+  let guideOpen = false;
+
+  // =========================================================================
+  // 2A. PERSISTENCE: ONBOARDING & BEST RECORD (localStorage)
+  // =========================================================================
+
+  const STORAGE_KEYS = {
+    guideSeen: 'tidebound_guide_seen_v1',
+    bestRecord: 'tidebound_best_record_v1'
+  };
+
+  // Map node depth (1..7) ordered by x column along Act 1 & Act 2
+  const NODE_DEPTH_MAP = (() => {
+    const map = {};
+    for (const nodes of [MAP_NODES, ACT2_MAP_NODES]) {
+      const xs = Array.from(new Set(nodes.map(n => n.x))).sort((a, b) => a - b);
+      for (const n of nodes) {
+        map[n.id] = xs.indexOf(n.x) + 1;
+      }
+    }
+    return map;
+  })();
+  const TOTAL_ACT1_DEPTH = Object.values(NODE_DEPTH_MAP).reduce((m, v) => Math.max(m, v), 1);
+
+  function safeStorageGet(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function safeStorageSet(key, val) {
+    try {
+      window.localStorage.setItem(key, val);
+    } catch (_) {
+      // Ignore storage quota / privacy mode errors
+    }
+  }
+
+  function hasSeenGuide() {
+    return safeStorageGet(STORAGE_KEYS.guideSeen) === '1';
+  }
+
+  function markGuideSeen() {
+    safeStorageSet(STORAGE_KEYS.guideSeen, '1');
+  }
+
+  function defaultRecord() {
+    return {
+      bestAct: 0,
+      bestDepth: 0,
+      bestNodeId: '',
+      bestNodeName: '',
+      wins: 0
+    };
+  }
+
+  function loadBestRecord() {
+    const raw = safeStorageGet(STORAGE_KEYS.bestRecord);
+    if (!raw) return defaultRecord();
+    try {
+      const parsed = JSON.parse(raw);
+      return {
+        bestAct: Number(parsed.bestAct) || 0,
+        bestDepth: Number(parsed.bestDepth) || 0,
+        bestNodeId: typeof parsed.bestNodeId === 'string' ? parsed.bestNodeId : '',
+        bestNodeName: typeof parsed.bestNodeName === 'string' ? parsed.bestNodeName : '',
+        wins: Number(parsed.wins) || 0
+      };
+    } catch (_) {
+      return defaultRecord();
+    }
+  }
+
+  function saveBestRecord(rec) {
+    safeStorageSet(STORAGE_KEYS.bestRecord, JSON.stringify(rec));
+  }
+
+  function recordNodeReached(node, act = 1) {
+    if (!node) return;
+    const rec = loadBestRecord();
+    const depth = NODE_DEPTH_MAP[node.id] || 1;
+    if (act > rec.bestAct || (act === rec.bestAct && depth > rec.bestDepth)) {
+      rec.bestAct = act;
+      rec.bestDepth = depth;
+      rec.bestNodeId = node.id;
+      rec.bestNodeName = node.name;
+      saveBestRecord(rec);
+    }
+  }
+
+  function recordRunVictory(act = 2) {
+    const rec = loadBestRecord();
+    rec.wins = (Number(rec.wins) || 0) + 1;
+    const nodes = act === 2 ? ACT2_MAP_NODES : MAP_NODES;
+    const bossNode = nodes.find(n => n.type === 'boss');
+    if (bossNode) {
+      const depth = NODE_DEPTH_MAP[bossNode.id] || TOTAL_ACT1_DEPTH;
+      if (act > rec.bestAct || (act === rec.bestAct && depth >= rec.bestDepth)) {
+        rec.bestAct = act;
+        rec.bestDepth = depth;
+        rec.bestNodeId = bossNode.id;
+        rec.bestNodeName = bossNode.name;
+      }
+    }
+    saveBestRecord(rec);
+  }
+
+  function openGuide() {
+    guideOpen = true;
+    render();
+  }
+
+  function closeGuide() {
+    if (!guideOpen) return;
+    guideOpen = false;
+    markGuideSeen();
+    render();
+  }
 
   function makeCard(id, upgraded = false) {
     return { uid: uidSeq++, id, upgraded };
@@ -1521,6 +2013,7 @@ html, body {
   }
 
   function startNewRun() {
+    guideOpen = false;
     uidSeq = 1;
     G = {
       screen: 'map', // menu | map | combat | reward | rest | shop | event | victory | defeat
@@ -1535,6 +2028,8 @@ html, body {
         makeCard('current_pull')
       ],
       visited: [],
+      act: 1,
+      actVisited: [],
       currentNodeId: null,
       seenEvents: [],
       currentEventId: null,
@@ -1562,18 +2057,37 @@ html, body {
     showToast('新航程启航！获得初始遗物【海龟甲壳】(+8 生命)');
   }
 
+  function getCurrentMapNodes() {
+    return G && G.act === 2 ? ACT2_MAP_NODES : MAP_NODES;
+  }
+
   function getAvailableNodeIds() {
-    if (!G.currentNodeId) return ['n0'];
-    const cur = MAP_NODES.find(n => n.id === G.currentNodeId);
+    if (!G.currentNodeId) return [G.act === 2 ? 'a2_n0' : 'n0'];
+    const cur = getCurrentMapNodes().find(n => n.id === G.currentNodeId);
     return cur ? cur.next : [];
+  }
+
+  function enterAct2() {
+    G.act = 2;
+    G.actVisited = [];
+    G.currentNodeId = null;
+    G.combat = null;
+    G.reward = null;
+    G.shop = null;
+    G.modal = null;
+    G.screen = 'map';
+    render();
+    showToast('潜入第二幕 · 深渊海沟！新的 12 节点航程开启');
   }
 
   function enterNode(nodeId) {
     const avail = getAvailableNodeIds();
     if (!avail.includes(nodeId)) return;
-    const node = MAP_NODES.find(n => n.id === nodeId);
+    const node = getCurrentMapNodes().find(n => n.id === nodeId);
     G.currentNodeId = nodeId;
     if (!G.visited.includes(nodeId)) G.visited.push(nodeId);
+    if (!G.actVisited.includes(nodeId)) G.actVisited.push(nodeId);
+    recordNodeReached(node, G.act);
 
     if (node.type === 'battle' || node.type === 'elite' || node.type === 'boss') {
       startCombat(node);
@@ -1585,8 +2099,13 @@ html, body {
       G.screen = 'shop';
       render();
     } else if (node.type === 'event') {
-      const pool = Object.keys(EVENTS).filter(id => !G.seenEvents.includes(id));
-      const candidates = pool.length ? pool : Object.keys(EVENTS);
+      const preferredPool = G.act === 2
+        ? ACT2_EVENT_IDS.filter(id => !G.seenEvents.includes(id))
+        : [];
+      const generalPool = Object.keys(EVENTS).filter(id => !G.seenEvents.includes(id));
+      const candidates = preferredPool.length
+        ? preferredPool
+        : (generalPool.length ? generalPool : Object.keys(EVENTS));
       const picked = candidates[Math.floor(Math.random() * candidates.length)];
       G.currentEventId = picked;
       if (!G.seenEvents.includes(picked)) G.seenEvents.push(picked);
@@ -1668,7 +2187,7 @@ html, body {
       str: 0,
       weak: 0,
       vuln: 0,
-      powers: { tideRes: 0, highArmor: 0, ebbBurn: 0, turnBlock: 0, highDraw: 0, lowEnergy: 0, tidePulse: 0 },
+      powers: { tideRes: 0, highArmor: 0, ebbBurn: 0, turnBlock: 0, highDraw: 0, lowEnergy: 0, tidePulse: 0, highStr: 0, lowBlock: 0, turnDmg: 0 },
       tidePulseUsedThisTurn: false,
       cardsPlayedCount: 0,
       drawPile: shuffle(G.deck.map(c => ({ ...c }))),
@@ -1682,6 +2201,10 @@ html, body {
 
     G.screen = 'combat';
     addLog(`遭遇【${node.name}】！初始潮汐：平潮 (3/5)`, 'tide');
+    if (hasRelic('leviathan_tooth')) {
+      G.combat.str += 1;
+      addLog('【巨鲸之牙】战斗开始获得 1 点力量！', 'good');
+    }
     startPlayerTurn();
   }
 
@@ -1701,6 +2224,14 @@ html, body {
     if (c.turn === 1 && hasRelic('tidal_lantern')) {
       c.energy += 1;
       addLog('【深海提灯】首回合能量 +1！', 'good');
+    }
+
+    // Relic: 海妖墨囊 (首回合对所有敌人施加 2 层虚弱)
+    if (c.turn === 1 && hasRelic('kraken_ink')) {
+      for (const enemy of c.enemies) {
+        if (enemy.hp > 0) enemy.weak += 2;
+      }
+      addLog('【海妖墨囊】首回合对所有敌人施加 2 层虚弱！', 'good');
     }
 
     // Relic: 余烬珊瑚 (退潮回合初 +4 格挡)
@@ -1734,6 +2265,25 @@ html, body {
     if (c.powers.lowEnergy > 0 && getTideInfo(c.tide).state === 'low') {
       c.energy += c.powers.lowEnergy;
       addLog(`【地热沸腾】退潮沸涌，获得 ${c.powers.lowEnergy} 点能量`, 'good');
+    }
+    if (c.powers.highStr > 0 && getTideInfo(c.tide).state === 'high') {
+      c.str += c.powers.highStr;
+      addLog(`【深流形态】涨潮涌动，获得 ${c.powers.highStr} 点力量`, 'good');
+    }
+    if (c.powers.lowBlock > 0 && getTideInfo(c.tide).state === 'low') {
+      c.block += c.powers.lowBlock;
+      addLog(`【渊底熔炉】退潮灼护，获得 ${c.powers.lowBlock} 点格挡`, 'good');
+    }
+    if (c.powers.turnDmg > 0) {
+      for (const enemy of c.enemies) {
+        if (enemy.hp > 0) {
+          dealDamageToEnemy(enemy, c.powers.turnDmg, '【深渊信标】');
+        }
+      }
+      if (c.enemies.every(e => e.hp <= 0)) {
+        handleCombatWin();
+        return;
+      }
     }
 
     drawCards(5);
@@ -1902,6 +2452,14 @@ html, body {
       target.weak += st.weakLow;
       addLog(`退潮特效：对【${target.name}】施加 ${st.weakLow} 层虚弱`, 'tide');
     }
+    if (st.vulnHigh && tideBefore === 'high' && target && target.hp > 0) {
+      target.vuln += st.vulnHigh;
+      addLog(`涨潮特效：对【${target.name}】施加 ${st.vulnHigh} 层易伤`, 'tide');
+    }
+    if (st.weakHigh && tideBefore === 'high' && target && target.hp > 0) {
+      target.weak += st.weakHigh;
+      addLog(`涨潮特效：对【${target.name}】施加 ${st.weakHigh} 层虚弱`, 'tide');
+    }
     if (st.str) {
       c.str += st.str;
       addLog(`获得 ${st.str} 点力量`, 'good');
@@ -1932,6 +2490,10 @@ html, body {
     if (st.drawHigh && tideBefore === 'high') {
       drawCards(st.drawHigh);
       addLog(`涨潮特效：额外抽 ${st.drawHigh} 张牌`, 'tide');
+    }
+    if (st.drawLow && tideBefore === 'low') {
+      drawCards(st.drawLow);
+      addLog(`退潮特效：额外抽 ${st.drawLow} 张牌`, 'tide');
     }
 
     // Power card activation (exhausts for this combat)
@@ -2076,23 +2638,29 @@ html, body {
       G.hp = Math.min(G.maxHp, G.hp + 5);
     }
 
-    // Boss defeated -> Victory screen!
-    if (node.type === 'boss') {
+    // Act 2 Boss defeated -> Final Victory screen!
+    if (node.type === 'boss' && G.act === 2) {
+      recordRunVictory(2);
       G.elapsedSec = Math.floor((Date.now() - G.startTime) / 1000);
       G.screen = 'victory';
       render();
       return;
     }
 
-    const baseGold = node.type === 'elite' ? 35 : 18 + Math.floor(Math.random() * 8);
+    const isAct1Boss = node.type === 'boss' && G.act === 1;
+    if (isAct1Boss) {
+      G.hp = G.maxHp;
+    }
+
+    const baseGold = isAct1Boss ? 45 : (node.type === 'elite' ? 35 : 18 + Math.floor(Math.random() * 8));
     const lowTideBonus = getTideInfo(c.tide).state === 'low' ? 8 : 0;
     const relicBonus = hasRelic('sunken_coin') ? 10 : 0;
     const totalGold = baseGold + lowTideBonus + relicBonus;
     G.gold += totalGold;
 
-    // Drop a relic on elite, first battle, or 45% chance on regular battles
+    // Drop a relic on boss, elite, first battle, or 45% chance on regular battles
     let droppedRelic = null;
-    const shouldDropRelic = node.type === 'elite' || G.visited.length === 1 || Math.random() < 0.45;
+    const shouldDropRelic = isAct1Boss || node.type === 'elite' || G.visited.length === 1 || Math.random() < 0.45;
     if (shouldDropRelic) {
       const avail = Object.keys(RELIC_DEFS).filter(id => !G.relics.includes(id));
       if (avail.length > 0) {
@@ -2104,6 +2672,7 @@ html, body {
     const choices = shuffle(REWARD_POOL).slice(0, 3).map(id => makeCard(id));
 
     G.reward = {
+      isAct1Boss,
       baseGold,
       lowTideBonus,
       relicBonus,
@@ -2238,7 +2807,7 @@ html, body {
           <div class="brand-mini">🌊 潮汐牌局</div>
           <div class="stat-pill hp">❤️ ${G.hp} / ${G.maxHp}</div>
           <div class="stat-pill gold">💰 ${G.gold}</div>
-          <div class="stat-pill floor">🧭 节点 ${G.visited.length}/12 · ⏱ <span id="hud-timer">${formatTime(G.elapsedSec)}</span></div>
+          <div class="stat-pill floor">🧭 第 ${G.act || 1} 幕 · 节点 ${(G.actVisited || G.visited).length}/12 · ⏱ <span id="hud-timer">${formatTime(G.elapsedSec)}</span></div>
         </div>
         <div class="hud-mid">
           <div class="relic-bar" title="遗物栏">${relicsHtml || '<span style="font-size:12px;color:#64748b;">暂无遗物</span>'}</div>
@@ -2253,6 +2822,10 @@ html, body {
   }
 
   function renderMenu() {
+    const rec = loadBestRecord();
+    const farthestText = rec.bestAct > 0 && rec.bestDepth > 0
+      ? `第 ${rec.bestAct} 幕 · 第 ${rec.bestDepth}/${TOTAL_ACT1_DEPTH} 节点${rec.bestNodeName ? `（${rec.bestNodeName}）` : ''}`
+      : '尚未启航';
     return `
       <section class="menu-screen">
         ${renderSfxToggleBtn('menu-sfx-anchor')}
@@ -2264,7 +2837,15 @@ html, body {
             <circle cx="43" cy="27" r="9" fill="#fbbf24" stroke="#fef08a" stroke-width="2"/>
           </svg>
           <div class="menu-title">潮汐牌局 · Tidebound</div>
-          <div class="menu-sub">深海肉鸽构筑卡牌 · 第一幕（12 节点完整航程）</div>
+          <div class="menu-sub">深海肉鸽构筑卡牌 · 第一幕至第二幕（24 节点完整航程）</div>
+        </div>
+
+        <div class="menu-record" aria-label="最佳战绩">
+          <div class="record-item">🏅 最佳战绩</div>
+          <div class="record-sep"></div>
+          <div class="record-item">🧭 最远抵达：<strong>${farthestText}</strong></div>
+          <div class="record-sep"></div>
+          <div class="record-item">🏆 通关胜场：<strong>${rec.wins} 胜</strong></div>
         </div>
 
         <div class="menu-guide">
@@ -2282,18 +2863,23 @@ html, body {
           </div>
         </div>
 
-        <button class="btn btn-primary menu-start-btn" data-action="start-run">⚓ 开始新航程</button>
-        <div class="menu-foot">36 张卡牌 · 11 种深海敌手（含 BOSS 潮汐巨蟹）· 10 件遗物 · 5 个事件 · 纯单文件离线运行</div>
+        <div class="menu-actions">
+          <button class="btn btn-primary menu-start-btn" data-action="start-run">⚓ 开始新航程</button>
+          <button class="btn btn-ghost menu-how-btn" data-action="open-guide">📖 怎么玩</button>
+        </div>
+        <div class="menu-foot">48 张卡牌 · 16 种深海敌手（含双幕 BOSS）· 12 件遗物 · 8 个事件 · 纯单文件离线运行</div>
       </section>
     `;
   }
 
   function renderMap() {
+    const mapNodes = getCurrentMapNodes();
+    const isAct2 = G.act === 2;
     const avail = getAvailableNodeIds();
     const lines = [];
-    for (const n of MAP_NODES) {
+    for (const n of mapNodes) {
       for (const nxtId of n.next) {
-        const m = MAP_NODES.find(x => x.id === nxtId);
+        const m = mapNodes.find(x => x.id === nxtId);
         const isNext = (n.id === G.currentNodeId && avail.includes(nxtId));
         const isDone = G.visited.includes(n.id) && G.visited.includes(nxtId);
         const stroke = isNext ? '#38bdf8' : isDone ? '#34d399' : 'rgba(148,163,184,0.32)';
@@ -2302,8 +2888,9 @@ html, body {
       }
     }
 
-    const nodesHtml = MAP_NODES.map(n => {
+    const nodesHtml = mapNodes.map(n => {
       const meta = NODE_TYPE_META[n.type];
+      const icon = (isAct2 && n.type === 'boss') ? '🐙' : meta.icon;
       const visited = G.visited.includes(n.id);
       const isCur = G.currentNodeId === n.id;
       const isAvail = avail.includes(n.id);
@@ -2316,7 +2903,7 @@ html, body {
       ].join(' ');
       return `
         <div class="${cls}" style="left:${n.x}%;top:${n.y}%;" ${isAvail ? `data-enter-node="${n.id}"` : ''}>
-          <div class="node-ico">${meta.icon}</div>
+          <div class="node-ico">${icon}</div>
           <div class="node-name">${n.name}</div>
           <div class="node-type">${meta.label}</div>
         </div>
@@ -2326,14 +2913,14 @@ html, body {
     return `
       <section class="map-screen">
         <div class="map-header">
-          <h2>🗺️ 第一幕 · 深海航线图（共 12 节点）</h2>
+          <h2>${isAct2 ? '🗺️ 第二幕 · 深渊海沟航线图（共 12 节点）' : '🗺️ 第一幕 · 深海航线图（共 12 节点）'}</h2>
           <div class="map-legend">
             <span>⚔️ 战斗 ×6</span>
             <span>👑 精英 ×1</span>
             <span>❓ 事件 ×2</span>
             <span>🛒 商店 ×1</span>
             <span>🔥 休息 ×1</span>
-            <span>🦀 BOSS ×1</span>
+            <span>${isAct2 ? '🐙' : '🦀'} BOSS ×1</span>
           </div>
         </div>
         <div class="map-board">
@@ -2341,7 +2928,9 @@ html, body {
           ${nodesHtml}
         </div>
         <div style="font-size:13px;color:var(--text-dim);">
-          ${G.currentNodeId ? '点击发光的下一站节点继续航行' : '点击【浅海巡哨】开启你的第一场潮汐战斗'}
+          ${G.currentNodeId
+            ? '点击发光的下一站节点继续航行'
+            : (isAct2 ? '点击【海沟入口】开启第二幕深渊航程' : '点击【浅海巡哨】开启你的第一场潮汐战斗')}
         </div>
       </section>
     `;
@@ -2387,6 +2976,9 @@ html, body {
     if (c.powers.highDraw > 0) pStatus.push(`<span class="status-tag power">🪞 镜潮 +${c.powers.highDraw}</span>`);
     if (c.powers.lowEnergy > 0) pStatus.push(`<span class="status-tag power">🌋 地热 +${c.powers.lowEnergy}</span>`);
     if (c.powers.tidePulse > 0) pStatus.push(`<span class="status-tag power">🌙 潮律 +${c.powers.tidePulse}</span>`);
+    if (c.powers.highStr > 0) pStatus.push(`<span class="status-tag power">🌀 深流 +${c.powers.highStr}</span>`);
+    if (c.powers.lowBlock > 0) pStatus.push(`<span class="status-tag power">🔥 熔炉 +${c.powers.lowBlock}</span>`);
+    if (c.powers.turnDmg > 0) pStatus.push(`<span class="status-tag power">🚨 信标 +${c.powers.turnDmg}</span>`);
 
     // Enemies
     const enemiesHtml = c.enemies.map((e, idx) => {
@@ -2527,10 +3119,11 @@ html, body {
     return `
       <section class="center-panel-wrap">
         <div class="panel-box">
-          <h2>🏆 战斗胜利！战利品结算</h2>
+          <h2>${r.isAct1Boss ? '🏆 第一幕通关！击败了潮汐巨蟹' : '🏆 战斗胜利！战利品结算'}</h2>
           <div class="panel-desc">
             获得金币：<b style="color:var(--gold);font-size:18px;">+${r.totalGold}</b>
             <span style="margin-left:8px;font-size:12.5px;">（${goldParts.join(' · ')}）</span>
+            ${r.isAct1Boss ? `<div style="margin-top:6px;color:var(--emerald);font-weight:700;">✨ 航船完成大修，生命已全额恢复（${G.hp}/${G.maxHp}），即将潜入第二幕 · 深渊海沟！</div>` : ''}
           </div>
           ${relicHtml}
           <div>
@@ -2538,7 +3131,9 @@ html, body {
             ${cardsHtml}
           </div>
           <div style="display:flex;justify-content:flex-end;gap:10px;">
-            <button class="btn btn-primary" data-action="finish-node">返回航线图 ➔</button>
+            ${r.isAct1Boss
+              ? `<button class="btn btn-gold" data-action="enter-act-2">踏入第二幕 · 深渊海沟 ➔</button>`
+              : `<button class="btn btn-primary" data-action="finish-node">返回航线图 ➔</button>`}
           </div>
         </div>
       </section>
@@ -2548,11 +3143,12 @@ html, body {
   function renderRest() {
     const healAmt = Math.floor(G.maxHp * 0.3);
     const upgradable = G.deck.filter(c => !c.upgraded);
+    const isAct2 = G.act === 2;
     return `
       <section class="center-panel-wrap">
         <div class="panel-box">
-          <h2>🔥 灯塔锚地 · 休息点</h2>
-          <div class="panel-desc">海风暂歇，灯塔的光柱照亮甲板。决战潮汐巨蟹之前，选择一项整备行动：</div>
+          <h2>${isAct2 ? '🔥 深潜补给站 · 休息点' : '🔥 灯塔锚地 · 休息点'}</h2>
+          <div class="panel-desc">${isAct2 ? '海沟暗流暂缓，深潜补给站的暖灯照亮船舱。决战深渊克拉肯之前，选择一项整备行动：' : '海风暂歇，灯塔的光柱照亮甲板。决战潮汐巨蟹之前，选择一项整备行动：'}</div>
           <div class="choice-grid">
             <div class="choice-card" data-action="rest-heal">
               <h3>❤️ 泊船休整</h3>
@@ -2605,7 +3201,7 @@ html, body {
     return `
       <section class="center-panel-wrap">
         <div class="panel-box" style="max-width:900px;">
-          <h2>🛒 珊瑚黑市 · 商店 <span style="font-size:13px;color:var(--gold);">${discountNote}</span></h2>
+          <h2>${G.act === 2 ? '🛒 渊底黑市 · 商店' : '🛒 珊瑚黑市 · 商店'} <span style="font-size:13px;color:var(--gold);">${discountNote}</span></h2>
           <div>
             <div class="shop-section-title">卡牌货架（点击卡牌购买）</div>
             <div class="shop-cards">${cardsHtml}</div>
@@ -2626,8 +3222,8 @@ html, body {
   }
 
   function renderEvent() {
-    const node = MAP_NODES.find(n => n.id === G.currentNodeId);
-    const ev = EVENTS[G.currentEventId || node.eventId];
+    const node = getCurrentMapNodes().find(n => n.id === G.currentNodeId);
+    const ev = EVENTS[G.currentEventId || (node && node.eventId)];
     return `
       <section class="center-panel-wrap">
         <div class="panel-box">
@@ -2690,6 +3286,55 @@ html, body {
     `;
   }
 
+  function renderGuideModal() {
+    if (!guideOpen) return '';
+    return `
+      <div class="modal-backdrop" data-action="close-guide-bg" role="dialog" aria-modal="true" aria-label="新手引导：潮汐牌局怎么玩">
+        <div class="guide-modal-box">
+          <div class="modal-head">
+            <h3>📖 航海新手引导 · 怎么玩</h3>
+            <button class="btn btn-ghost" data-action="close-guide">关闭 ✕</button>
+          </div>
+          <div class="guide-modal-body">
+            <div class="guide-block">
+              <h4>🌊 1. 潮汐怎么推拉？</h4>
+              <p>战斗顶部有一条 <b>5 格循环潮汐槽</b>：第 1–2 格为<b>退潮</b>（火系伤害/格挡 <b>+50%</b>，退潮赢战额外 <b>+8 金币</b>），第 3 格为<b>平潮</b>（无加成），第 4–5 格为<b>涨潮</b>（水系伤害/格挡 <b>+50%</b>，敌人攻击 <b>-2</b>）。</p>
+              <p><b>自动推进</b>：每回合开始时，潮汐会自动向右推进 <b>+1 格</b>，超过第 5 格会循环回到第 1 格（反之从第 1 格左拉会回到第 5 格）。</p>
+              <p><b>主动推拉</b>：你可以通过打出带标记的卡牌主动推高或拉低潮位，抢在出关键牌前把潮汐控到有利区间；部分敌人的行动也会改变潮汐。</p>
+            </div>
+            <div class="guide-block">
+              <h4>🃏 2. 卡牌上的「潮 / 汐 / 平」标记是什么意思？</h4>
+              <p>每张卡牌右上角都标有潮汐方向。出牌时<b>先按当前潮汐结算伤害与格挡</b>，结算后再按标记推拉潮汐：</p>
+              <div class="guide-tag-list">
+                <div class="guide-tag-item">
+                  <span class="tag-pill tag-tide-plus">潮 +1</span>
+                  <span class="desc">打出后将潮汐向<b>右推 1 格</b>（趋向涨潮，利好水系与减伤）。</span>
+                </div>
+                <div class="guide-tag-item">
+                  <span class="tag-pill tag-tide-minus">汐 -1</span>
+                  <span class="desc">打出后将潮汐向<b>左拉 1 格</b>（趋向退潮，利好火系与额外金币）。</span>
+                </div>
+                <div class="guide-tag-item">
+                  <span class="tag-pill tag-tide-calm">平 0</span>
+                  <span class="desc">打出后<b>不改变</b>当前潮汐，适合用来稳住有利潮位。</span>
+                </div>
+              </div>
+            </div>
+            <div class="guide-block">
+              <h4>🏆 3. 怎么赢得胜利？</h4>
+              <p>点击航线图上闪烁的下一节点逐步推进，穿越战斗、精英、事件、商店与灯塔休息点，沿途收集更强卡牌与遗物来构筑牌组。</p>
+              <p>最终抵达终点并击败 <b>BOSS【潮汐巨蟹】</b> 即可通关胜利！战斗中请留意敌人头顶的意图提示，合理叠格挡保命——若生命值归零则航程终结。</p>
+            </div>
+          </div>
+          <div class="guide-modal-foot">
+            <span class="guide-modal-hint">下次打开不再自动弹出，随时可从主菜单「怎么玩」再次查看</span>
+            <button class="btn btn-primary" data-action="close-guide">明白了，准备启航 ⚓</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function render() {
     const app = document.getElementById('app');
     let body = '';
@@ -2713,7 +3358,7 @@ html, body {
       body = renderEndScreen(false);
     }
 
-    app.innerHTML = `${renderHUD()}<main class="stage">${body}</main>${renderModal()}`;
+    app.innerHTML = `${renderHUD()}<main class="stage">${body}</main>${renderModal()}${renderGuideModal()}`;
   }
 
   // =========================================================================
@@ -2733,6 +3378,12 @@ html, body {
     }
     if (action === 'start-run') { startNewRun(); return; }
     if (action === 'restart') { startNewRun(); return; }
+    if (action === 'open-guide') { openGuide(); return; }
+    if (action === 'close-guide') { closeGuide(); return; }
+    if (action === 'close-guide-bg') {
+      if (e.target === target) closeGuide();
+      return;
+    }
     if (action === 'to-menu') { G.screen = 'menu'; G.modal = null; render(); return; }
     if (action === 'view-deck') { openPileModal('当前牌组', G.deck); return; }
     if (action === 'view-draw') { openPileModal('抽牌堆（无序预览）', G.combat.drawPile); return; }
@@ -2862,8 +3513,15 @@ html, body {
     }
   });
 
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && guideOpen) {
+      closeGuide();
+    }
+  });
+
   // Initialize Menu
   G = { screen: 'menu' };
+  guideOpen = !hasSeenGuide();
   render();
 })();
 </script>
